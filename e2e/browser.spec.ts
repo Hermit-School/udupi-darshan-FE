@@ -1994,7 +1994,7 @@ test('clean URLs survive reloads and old bookmarks keep their query', async ({ p
 test('phone-only businesses can be called and related ads always use Small',async({page})=>{
   await mockApi(page);
   const ads=[
-    {...businessAd(11,1000),layoutSize:'large',internalLink:'',website:''},
+    {...businessAd(11,1000),layoutSize:'large',internalLink:'',website:'',business:{phone:'+91 90000 00000'}},
     {...businessAd(21,1000),layoutSize:'medium',internalLink:'shop-21',website:'https://example.org/shop',business:{phone:'+91 98888 00000'}},
     {...businessAd(31,1000),layoutSize:'xs',internalLink:'',website:'',business:{phone:'invalid'}},
   ].map(ad=>({...ad,imageUrl:'assets/images/ads2.png',images:['assets/images/ads2.png']}));
