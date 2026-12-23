@@ -1,3 +1,4 @@
+import {adPhone} from '../../content/ad-tiers';
 import {AdvertisementTileComponent} from './advertisement-tile.component';
 import {AdvertisementEnquiryComponent} from './advertisement-enquiry.component';
 import { CommonModule } from '@angular/common';
@@ -32,7 +33,7 @@ export class AdvertisementsComponent {
  get related(){return this.current?this.publishedAds.filter(ad=>ad.id!==this.current!.id).slice(0,4):[];}
  get photos(){const ad=this.current;return ad?[...new Set(ad.images?.length?ad.images:[ad.imageUrl])].filter(Boolean):[];}
  get activePhoto(){return this.photos[this.selectedPhoto]||this.photos[0];}
- phone(ad:LocalAdvertisement){const value=ad.business?.phone;return value&&/^[+0-9() .-]{5,30}$/.test(value)&&value.replace(/\D/g,'').length>=5?'tel:'+value.replace(/[^+0-9]/g,''):null;}
+ phone(ad:LocalAdvertisement){return adPhone(ad.business?.phone);}
  tint(ad:LocalAdvertisement){return /^#[0-9a-f]{6}$/i.test(ad.business?.backgroundColor||'')?ad.business!.backgroundColor:'#ece3d6';}
  openGrow(){this.enquiry?.open();}
 }

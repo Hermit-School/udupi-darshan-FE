@@ -1939,7 +1939,7 @@ test('homepage editor saves advertisement row count and publishes more than four
 
 test('optional advertisement destinations open new tabs and display-only ads have no links',async({page,context})=>{
  await mockApi(page);await mockLocalBusinessImages(page);
- const ads=[{...businessAd(1,1000),internalLink:'shop-1',website:''},{...businessAd(2,1000),internalLink:'',website:'https://example.org/business'},{...businessAd(3,1000),internalLink:'',website:''},{...businessAd(4,1000),internalLink:'shop-4',website:'https://example.org/business'}];
+ const ads=[{...businessAd(1,1000),internalLink:'shop-1',website:''},{...businessAd(2,1000),internalLink:'',website:'https://example.org/business'},{...businessAd(3,1000),business:{},internalLink:'',website:''},{...businessAd(4,1000),internalLink:'shop-4',website:'https://example.org/business'}];
  await page.route(api+'/v1/ads',r=>r.fulfill({json:ads}));await context.route(api+'/v1/ads',r=>r.fulfill({json:ads}));await context.route(api+'/v1/ads/page/shop-1',r=>r.fulfill({json:ads[0]}));await context.route(api+'/v1/ads/page/shop-4',r=>r.fulfill({json:ads[3]}));
  await context.route('https://example.org/business',r=>r.fulfill({contentType:'text/html',body:'<h1>Business website</h1>'}));
  await page.goto('/advertisements');await expect(page.locator('.ad-tile')).toHaveCount(4);const card=(id:number)=>page.locator('.ad-tile[data-id="'+id+'"]');
@@ -1978,7 +1978,7 @@ test('clean URLs survive reloads and old bookmarks keep their query', async ({ p
   await mockApi(page);
   await page.goto('/');
   await expect(page.locator('app-root')).not.toBeEmpty();
-  await expect(page).toHaveTitle('udupidarshan');
+  await expect(page).toHaveTitle('Udupi Darshan');
   await page.goto('/#/food');
   await expect(page).toHaveURL('/food');
   await expect(page).toHaveTitle(/Udupi Food/);
@@ -1989,4 +1989,37 @@ test('clean URLs survive reloads and old bookmarks keep their query', async ({ p
   await page.reload();
   await expect(page).toHaveTitle(/Nature in Udupi/);
   await expect(page).toHaveURL('/nature?from=bookmark');
+});
+
+test('phone-only businesses can be called and related ads always use Small',async({page})=>{
+  await mockApi(page);
+  const ads=[
+    {...businessAd(11,1000),layoutSize:'large',internalLink:'',website:''},
+    {...businessAd(21,1000),layoutSize:'medium',internalLink:'shop-21',website:'https://example.org/shop',business:{phone:'+91 98888 00000'}},
+    {...businessAd(31,1000),layoutSize:'xs',internalLink:'',website:'',business:{phone:'invalid'}},
+  ].map(ad=>({...ad,imageUrl:'assets/images/ads2.png',images:['assets/images/ads2.png']}));
+  await page.route(api+'/v1/ads',r=>r.fulfill({json:ads}));
+  await page.route(api+'/v1/ads/page/shop-21',r=>r.fulfill({json:ads[1]}));
+  const sponsors=[ads[2],ads[1],ads[0]].map(ad=>({kind:'ads',id:ad.id,title:ad.title,summary:'',images:ad.images,image:ad.imageUrl,href:ad.website,website:ad.website,internalHref:ad.internalLink?'/advertisements/'+ad.internalLink:null}));
+  await page.route(api+'/v1/landing-layout',r=>r.fulfill({json:{configured:true,title:'Home',intro:'Explore',hero:null,features:[],sponsors}}));
+  await page.goto('/');
+  await expect(page).toHaveTitle('Udupi Darshan');
+  await expect(page.getByRole('link',{name:'Call Local shop 11'})).toHaveAttribute('href','tel:+919000000000');
+  await expect(page.getByRole('link',{name:'Call Local shop 21'})).toHaveAttribute('href','tel:+919888800000');
+  await expect(page.locator('.sponsors a[href^="tel:"]')).toHaveCount(2);
+  await page.goto('/advertisements');
+  const tiles=page.locator('.ad-grid .ad-tile');
+  await expect(tiles.first()).toHaveAttribute('data-tier','large');
+  await expect(tiles.first().locator('a[href]')).toHaveCount(1);
+  await expect(tiles.first().getByText('Call',{exact:true})).toHaveAttribute('href','tel:+919000000000');
+  await expect(tiles.nth(1)).toHaveAttribute('data-tier','medium');
+  await expect(tiles.nth(2)).toHaveAttribute('data-tier','xs');
+  await page.goto('/advertisements/shop-21');
+  for(const width of [1280,390]){
+    await page.setViewportSize({width,height:844});
+    await expect(tiles).toHaveCount(2);
+    await expect(page.locator('.ad-grid [data-tier="small"]')).toHaveCount(2);
+    await expect(tiles.first().getByText('Call',{exact:true})).toHaveAttribute('href','tel:+919000000000');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });

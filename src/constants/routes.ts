@@ -19,7 +19,7 @@ export const Environment = {
     routes: ApiRoutes
 }
 export const ROUTES = {
-    HOME: { path: 'home', title: 'udupidarshan', metaDescription: 'Discover the best places in Udupi, including culture, food, nature, and stories.' },
+    HOME: { path: 'home', title: 'Udupi Darshan', metaDescription: 'Discover the best places in Udupi, including culture, food, nature, and stories.' },
     NATURE: { path: 'nature', title: 'Nature in Udupi - Explore Scenic Beauty', metaDescription: 'Experience the natural beauty of Udupi with beaches, forests, and more.' },
     CULTURE: { path: 'culture', title: 'Culture of Udupi - Traditions & Heritage', metaDescription: 'Dive into the rich cultural heritage of Udupi, including traditions, temples, and history.' },
     FOOD: { path: 'food', title: 'Udupi Food - Famous Dishes & Cuisine', metaDescription: 'Taste the delicious Udupi cuisine with authentic South Indian flavors and iconic dishes.' },

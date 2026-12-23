@@ -64,7 +64,7 @@ export class AppRoutingModule {
           const title = currentRoute.data['title'];
           const metaDescription = currentRoute.data['metaDescription'];
 
-          this.titleService.setTitle(title || 'udupidarshan');
+          this.titleService.setTitle(title || 'Udupi Darshan');
           if (metaDescription) {
             this.metService.updateTag({ name: 'description', content: metaDescription });
           }
