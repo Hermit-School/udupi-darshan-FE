@@ -6,35 +6,35 @@
 
   <!-- Homepage: The most important page, set to high priority (1.0) -->
   <url>
-    <loc>https://udupi-darshan.web.app/</loc>
+    <loc>https://udupi-darshan.com/</loc>
     <changefreq>weekly</changefreq>  <!-- The page is updated weekly -->
     <priority>1.0</priority>  <!-- Highest priority for better indexing -->
   </url>
 
   <!-- Nature Page -->
   <url>
-    <loc>https://udupi-darshan.web.app/#/nature</loc>
+    <loc>https://udupi-darshan.com/nature</loc>
     <changefreq>weekly</changefreq>  <!-- Updated weekly -->
     <priority>0.8</priority>  <!-- High priority but lower than the homepage -->
   </url>
 
   <!-- Culture Page -->
   <url>
-    <loc>https://udupi-darshan.web.app/#/culture</loc>
+    <loc>https://udupi-darshan.com/culture</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- Food Page -->
   <url>
-    <loc>https://udupi-darshan.web.app/#/food</loc>
+    <loc>https://udupi-darshan.com/food</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- Story Page -->
   <url>
-    <loc>https://udupi-darshan.web.app/#/story</loc>
+    <loc>https://udupi-darshan.com/story</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

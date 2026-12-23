@@ -78,7 +78,7 @@ test('mobile visitors can navigate to public content and unknown routes land on 
 }) => {
   await mockApi(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/home');
+  await page.goto('/home');
   await expect
     .poll(() =>
       page
@@ -95,28 +95,28 @@ test('mobile visitors can navigate to public content and unknown routes land on 
   await page.getByRole('button', { name: 'Open navigation' }).click();
   const menu = page.getByRole('dialog', { name: 'Explore Udupi' });
   await menu.getByRole('link', { name: 'Nature', exact: true }).click();
-  await expect(page).toHaveURL(/#\/nature$/);
+  await expect(page).toHaveURL(/\/nature$/);
   await expect(page.locator('app-navbar app-search')).toHaveCount(0);
   await expect(page).toHaveTitle(/Nature in Udupi/);
   await expect(menu).toBeHidden();
-  await page.goto('/#/missing-route');
-  await expect(page).toHaveURL(/#\/404$/);
+  await page.goto('/missing-route');
+  await expect(page).toHaveURL(/\/404$/);
 });
 
 test('admin guard, password sign-in and sign-out work in a browser', async ({
   page,
 }) => {
   const calls = await mockApi(page);
-  await page.goto('/#/admindashboard');
-  await expect(page).toHaveURL(/#\/admin(?:\?access=required)?$/);
+  await page.goto('/admindashboard');
+  await expect(page).toHaveURL(/\/admin(?:\?access=required)?$/);
   await signIn(page);
-  await expect(page).toHaveURL(/#\/admindashboard$/);
+  await expect(page).toHaveURL(/\/admindashboard$/);
   await expect(
     page.getByRole('heading', { name: 'Admin dashboard' }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: /Add Nature/ })).toHaveAttribute(
     'href',
-    '#/new-entry/nature',
+    '/new-entry/nature',
   );
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
@@ -127,8 +127,8 @@ test('admin guard, password sign-in and sign-out work in a browser', async ({
   );
   await page.getByRole('button', { name: 'Sign out' }).click();
   expect((await revoked).ok()).toBe(true);
-  await page.goto('/#/new-entry');
-  await expect(page).toHaveURL(/#\/admin(?:\?access=required)?$/);
+  await page.goto('/new-entry');
+  await expect(page).toHaveURL(/\/admin(?:\?access=required)?$/);
   expect(calls).toContain('GET /actuator/info');
   expect(calls).toContain('DELETE /v1/jwt/revoke');
 });
@@ -137,13 +137,13 @@ test('a server role denial prevents access even after receiving a token', async 
   page,
 }) => {
   await mockApi(page, false);
-  await page.goto('/#/admin');
+  await page.goto('/admin');
   await signIn(page);
   await expect(page.getByRole('alert')).toContainText(
     'does not have administrator access',
   );
-  await page.goto('/#/admindashboard');
-  await expect(page).toHaveURL(/#\/admin(?:\?access=required)?$/);
+  await page.goto('/admindashboard');
+  await expect(page).toHaveURL(/\/admin(?:\?access=required)?$/);
 });
 
 test('mobile admin sign-in guides the user with a single form', async ({
@@ -151,7 +151,7 @@ test('mobile admin sign-in guides the user with a single form', async ({
 }) => {
   await mockApi(page);
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/#/admin');
+  await page.goto('/admin');
   await expect(
     page.getByRole('heading', { name: 'Admin sign in' }),
   ).toBeVisible();
@@ -171,7 +171,7 @@ test('mobile admin sign-in guides the user with a single form', async ({
     page.getByRole('button', { name: 'Sign in', exact: true }),
   ).toBeEnabled();
   await page.getByRole('link', { name: 'Back to public site' }).click();
-  await expect(page).toHaveURL(/#\/home$/);
+  await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByRole('navigation').first()).toBeVisible();
 });
 
@@ -188,7 +188,7 @@ test('admin publishes each content type using uploaded images instead of URLs',a
   const parsed=multipartRecord(route.request()),kind=route.request().url().split('/').at(-1)!;requests.push({kind,data:parsed.data});
   expect(parsed.body).toContain('filename="photo.png"');return route.fulfill({json:{id:requests.length,kind}});
  });
- await page.setViewportSize({width:390,height:844});await page.goto('/#/admin');await signIn(page);
+ await page.setViewportSize({width:390,height:844});await page.goto('/admin');await signIn(page);
  for(const [label,kind] of [['Nature','nature'],['Culture','culture'],['Food','food'],['Stories','story'],['Ads','ads']]){
   await page.getByRole('link',{name:new RegExp('Add '+label)}).click();const name=kind==='story'?'Story':kind==='ads'?'Ad':label;
   await expect(page.getByRole('heading',{name:'Add '+name,exact:true})).toBeVisible();await expect(page.locator('[formcontrolname="images"],[formcontrolname="imageUrl"]')).toHaveCount(0);
@@ -214,7 +214,7 @@ test('mobile Write to us opens the restored form and closes cleanly', async ({
 }) => {
   await mockApi(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/story');
+  await page.goto('/story');
   await expect(page.getByRole('status')).toContainText(
     'No stories have been published yet.',
   );
@@ -237,7 +237,7 @@ test('mobile Write to us opens the restored form and closes cleanly', async ({
   ).toHaveCount(0);
   await form.getByRole('button', { name: 'Close story form' }).click();
   await expect(form).toBeHidden();
-  await expect(page).toHaveURL(/#\/story$/);
+  await expect(page).toHaveURL(/\/story$/);
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('button', { name: 'Write to us' }).click();
   await expect(form).toBeVisible();
@@ -304,7 +304,7 @@ test('search loads one compact index on demand and legacy links stay in the same
       json: { ...destination, id: 43, name: 'Other Lake', dontMissThese: [] },
     }),
   );
-  await page.goto('/#/home');
+  await page.goto('/home');
   await expect(
     page.getByRole('searchbox', { name: 'Search destinations' }),
   ).toBeVisible();
@@ -316,7 +316,7 @@ test('search loads one compact index on demand and legacy links stay in the same
   const result = page.getByRole('link', { name: /Preview Lake/ });
   await expect(result).toBeVisible();
   await result.click();
-  await expect(page).toHaveURL(/#\/nature\/preview-lake$/);
+  await expect(page).toHaveURL(/\/nature\/preview-lake$/);
   await expect(page.locator('app-navbar app-search')).toHaveCount(0);
   await expect(page.getByText('Scenic shore')).toBeVisible();
   await expect(page.getByText('Hand-picked to go with Preview Lake.', { exact: true })).toBeVisible();
@@ -333,22 +333,22 @@ test('search loads one compact index on demand and legacy links stay in the same
   expect(listingReads).toEqual([]);
   await expect(page.getByRole('link', { name: 'View details' })).toHaveCount(1);
   await page.getByRole('link', { name: 'View details' }).click();
-  await expect(page).toHaveURL(/#\/nature\/other-lake$/);
+  await expect(page).toHaveURL(/\/nature\/other-lake$/);
   await expect(page.getByRole('heading', { name: 'Been to Other Lake?' })).toBeVisible();
   expect(context.pages()).toHaveLength(1);
-  await page.goto('/#/details/nature/42');
-  await expect(page).toHaveURL(/#\/nature\/preview-lake$/);
+  await page.goto('/details/nature/42');
+  await expect(page).toHaveURL(/\/nature\/preview-lake$/);
   await expect(page.getByText('Scenic shore')).toBeVisible();
   await page.reload();
   await expect(page.getByText('Scenic shore')).toBeVisible();
   await page.goto('about:blank');
   const readsBeforeBookmark = indexReads;
-  await page.goto('/#/details/nature/43');
-  await expect(page).toHaveURL(/#\/nature\/other-lake$/);
+  await page.goto('/details/nature/43');
+  await expect(page).toHaveURL(/\/nature\/other-lake$/);
   await expect(page.getByRole('heading', { name: 'Other Lake', exact: true })).toBeVisible();
   expect(indexReads).toBe(readsBeforeBookmark + 1);
-  await page.goto('/#/dashboard');
-  await expect(page).toHaveURL(/#\/admin\?access=required$/);
+  await page.goto('/dashboard');
+  await expect(page).toHaveURL(/\/admin\?access=required$/);
   await expect(
     page.getByText('Sign in as an administrator to open this page.'),
   ).toBeVisible();
@@ -370,29 +370,29 @@ test('culture, food and stories use shareable names and preserve legacy bookmark
   await page.route(api + '/v1/blogs/getBlogs', r => r.fulfill({ json: [story] }));
   await page.route(api + '/v1/blogs/getBlogs/71', r => r.fulfill({ json: story }));
 
-  await page.goto('/#/culture');
+  await page.goto('/culture');
   await page.getByRole('link', { name: /Heritage Temple/ }).click();
-  await expect(page).toHaveURL(/#\/culture\/heritage-temple$/);
+  await expect(page).toHaveURL(/\/culture\/heritage-temple$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Heritage Temple', level: 1 })).toBeVisible();
-  await page.goto('/#/culture/51?from=bookmark');
-  await expect(page).toHaveURL(/#\/culture\/heritage-temple\?from=bookmark$/);
+  await page.goto('/culture/51?from=bookmark');
+  await expect(page).toHaveURL(/\/culture\/heritage-temple\?from=bookmark$/);
 
-  await page.goto('/#/food');
-  await expect(page.locator('a[href="#/food/coastal-cafe"]')).toHaveCount(1);
-  await page.locator('a[href="#/food/coastal-cafe--62"]').click();
+  await page.goto('/food');
+  await expect(page.locator('a[href="/food/coastal-cafe"]')).toHaveCount(1);
+  await page.locator('a[href="/food/coastal-cafe--62"]').click();
   await page.reload();
   await expect(page.getByText('The second cafe.', { exact: true })).toBeVisible();
-  await page.goto('/#/details/food/62');
-  await expect(page).toHaveURL(/#\/food\/coastal-cafe--62$/);
+  await page.goto('/details/food/62');
+  await expect(page).toHaveURL(/\/food\/coastal-cafe--62$/);
 
-  await page.goto('/#/story');
+  await page.goto('/story');
   await page.getByRole('link', { name: /A Day by the Sea/ }).click();
-  await expect(page).toHaveURL(/#\/story\/a-day-by-the-sea$/);
+  await expect(page).toHaveURL(/\/story\/a-day-by-the-sea$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'A Day by the Sea', level: 1 })).toBeVisible();
-  await page.goto('/#/story/71');
-  await expect(page).toHaveURL(/#\/story\/a-day-by-the-sea$/);
+  await page.goto('/story/71');
+  await expect(page).toHaveURL(/\/story\/a-day-by-the-sea$/);
 });
 
 test('detail pages retry temporary errors and distinguish missing records', async ({ page }) => {
@@ -408,19 +408,19 @@ test('detail pages retry temporary errors and distinguish missing records', asyn
   await page.route(api + '/v1/blogs/getBlogs', r => ++storyReads === 1
     ? r.fulfill({ status: 503, json: {} }) : r.fulfill({ json: [story] }));
 
-  await page.goto('/#/nature/forest-trail');
+  await page.goto('/nature/forest-trail');
   await expect(page.getByRole('alert')).toContainText('Unable to load this destination.');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: destination.name, exact: true })).toBeVisible();
-  await page.goto('/#/details/nature/42');
+  await page.goto('/details/nature/42');
   await expect(page.getByRole('alert')).toContainText('Destination not found.');
   await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
 
-  await page.goto('/#/story/coastal-story');
+  await page.goto('/story/coastal-story');
   await expect(page.getByRole('alert')).toContainText('This story could not load.');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: story.title, exact: true })).toBeVisible();
-  await page.goto('/#/story/missing-story');
+  await page.goto('/story/missing-story');
   await expect(page.getByRole('alert')).toContainText('Story not found.');
   await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
 });
@@ -449,7 +449,7 @@ test('search falls back only on demand when the backend has no index yet', async
       },
     );
   }
-  await page.goto('/#/home');
+  await page.goto('/home');
   await expect(page.locator('app-navbar app-search')).toHaveCount(0);
   const search = page.getByRole('searchbox', { name: 'Search destinations' });
   await expect(search).toBeVisible();
@@ -514,7 +514,7 @@ test('collections support live search, filters, empty states and photo controls'
     }),
   );
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/#/nature');
+  await page.goto('/nature');
   await expect(
     page.getByRole('status', { name: '' }).filter({ hasText: '2 places' }),
   ).toBeVisible();
@@ -537,7 +537,7 @@ test('collections support live search, filters, empty states and photo controls'
     .getByRole('searchbox', { name: 'Search nature', exact: true })
     .fill('malpe');
   await page.getByRole('link', { name: /Coastal escape/ }).click();
-  await expect(page).toHaveURL(/#\/nature\/coastal-escape$/);
+  await expect(page).toHaveURL(/\/nature\/coastal-escape$/);
   const mainImage = page.locator('.gallery-main');
   await expect(mainImage).toHaveAttribute('src', photo);
   await page.getByRole('button', { name: 'Next photo' }).click();
@@ -565,7 +565,7 @@ test('redesigned pages fit narrow screens and respect reduced motion', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ['home', 'culture', 'food', 'story', 'advertisements']) {
-    await page.goto('/#/' + path);
+    await page.goto('/' + path);
     await expect(page.locator(path==='advertisements'?'main.support-local':'main.ud-page')).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -593,7 +593,7 @@ test('collection errors can be retried and larger collections reveal more cards'
       })),
     });
   });
-  await page.goto('/#/food');
+  await page.goto('/food');
   await expect(page.getByRole('alert')).toContainText(
     'We couldn’t load these places.',
   );
@@ -642,7 +642,7 @@ test('visitors submit up to three photos and retain their draft when submission 
     });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/home');
+  await page.goto('/home');
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('button', { name: 'Write to us' }).click();
   const form = page.getByRole('dialog', { name: 'Tell us your story' });
@@ -764,12 +764,12 @@ test('admin reviews private submissions and publishes approved stories to the pu
   await page.route(api + '/v1/blogs/photos/**', (route) =>
     route.fulfill({ contentType: 'image/png', body: photo }),
   );
-  await page.goto('/#/story');
+  await page.goto('/story');
   await expect(page.getByRole('status')).toContainText(
     'No stories have been published yet.',
   );
-  await page.goto('/#/admindashboard/stories');
-  await expect(page).toHaveURL(/#\/admin(?:\?access=required)?$/);
+  await page.goto('/admindashboard/stories');
+  await expect(page).toHaveURL(/\/admin(?:\?access=required)?$/);
   await signIn(page);
   await page.getByRole('link', { name: 'Review story submissions' }).click();
   await expect(
@@ -821,7 +821,7 @@ test('admin reviews private submissions and publishes approved stories to the pu
     page.getByText('private@example.invalid', { exact: true }),
   ).toHaveCount(0);
   await page.getByRole('link', { name: /Coastal memories/ }).click();
-  await expect(page).toHaveURL(/#\/story\/coastal-memories$/);
+  await expect(page).toHaveURL(/\/story\/coastal-memories$/);
   await expect(
     page.getByText('Full visitor story awaiting approval.', { exact: true }),
   ).toBeVisible();
@@ -837,7 +837,7 @@ test('story form validates fields and photos inline before any submission',async
   let submissions=0;
   await mockApi(page);
   await page.route(api+'/v1/blogs/submissions',route=>{submissions++;return route.fulfill({status:201,json:{id:42}});});
-  await page.setViewportSize({width:390,height:844});await page.goto('/#/home');
+  await page.setViewportSize({width:390,height:844});await page.goto('/home');
   await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('button',{name:'Write to us'}).click();
   const form=page.getByRole('dialog',{name:'Tell us your story'});
   const submit=form.getByRole('button',{name:'Submit story',exact:true});
@@ -864,7 +864,7 @@ test('admin adds photos to a received story, retries safely and publishes the sa
   await mockApi(page);
 
   // Generate a valid image in the browser for the real client-side decoder.
-  await page.goto('/#/admin');
+  await page.goto('/admin');
   const encoded=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=4;canvas.height=4;return canvas.toDataURL('image/png').split(',')[1];});
   const photo={name:'admin-coast.png',mimeType:'image/png',buffer:Buffer.from(encoded,'base64')};
   const story={id:84,title:'Received visitor story',content:'A visitor memory for admin review.',submittedBy:'Visitor',email:'private@example.invalid',createdAt:'2026-11-04 09:00:00',status:'Submitted',photos:['/v1/blogs/photos/visitor-photo']};
@@ -908,14 +908,14 @@ test('admin adds photos to a received story, retries safely and publishes the sa
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
   await review.getByRole('button',{name:'Publish story',exact:true}).click();
   await review.getByRole('link',{name:'View published story'}).click();
-  await expect(page).toHaveURL(/#\/story\/received-visitor-story$/);
+  await expect(page).toHaveURL(/\/story\/received-visitor-story$/);
   await expect(page.getByRole('button',{name:/Show photo/})).toHaveCount(3);
   await expect(page.getByText('private@example.invalid',{exact:true})).toHaveCount(0);
 });
 
 test('visitor motion follows the pointer, tracks scrolling and stops for reduced motion',async({page})=>{
   await mockApi(page);await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:900});
-  await page.goto('/#/home');
+  await page.goto('/home');
   const root=page.locator('main[udMotion]');
   await expect(root.locator('.ud-reading-progress')).toHaveCount(1);
   const hero=page.getByRole('link',{name:'Explore nature in Udupi',exact:true});
@@ -929,10 +929,10 @@ test('visitor motion follows the pointer, tracks scrolling and stops for reduced
   await expect.poll(()=>root.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==='running').length)).toBe(0);
   await expect(page.getByRole('heading',{name:'Many sides. One Udupi.'})).toBeVisible();
   for(const path of ['culture','food','story']){
-    await page.goto('/#/'+path);await expect(page.locator('main[udMotion]')).toBeVisible();await expect(page.locator('.ud-reading-progress')).toHaveCount(0);
+    await page.goto('/'+path);await expect(page.locator('main[udMotion]')).toBeVisible();await expect(page.locator('.ud-reading-progress')).toHaveCount(0);
   }
   await page.emulateMedia({reducedMotion:'no-preference'});await expect(page.locator('.ud-reading-progress')).toHaveCount(1);
-  await page.goto('/#/home');await expect(page.locator('.ud-reading-progress')).toHaveCount(1);
+  await page.goto('/home');await expect(page.locator('.ud-reading-progress')).toHaveCount(1);
 });
 
 test('newly loaded collection cards reveal without blocking search or keyboard navigation',async({page})=>{
@@ -942,7 +942,7 @@ test('newly loaded collection cards reveal without blocking search or keyboard n
     {id:41,name:'Coastal walk',label:'Beaches',location:'Udupi',descr:'A coast to explore.',images:[]},
     {id:42,name:'Forest trail',label:'Trails',location:'Udupi',descr:'A trail to discover.',images:[]},
   ]});});
-  await page.goto('/#/nature');await expect(page.getByRole('status').filter({hasText:'Loading places'})).toBeVisible();release();
+  await page.goto('/nature');await expect(page.getByRole('status').filter({hasText:'Loading places'})).toBeVisible();release();
   const card=page.getByRole('link',{name:/Coastal walk/});
   await expect(card).toBeVisible();
   await expect.poll(()=>card.evaluate(el=>el.getAnimations().filter(a=>a.playState==='running').length)).toBeGreaterThan(0);
@@ -956,11 +956,11 @@ test('newly loaded collection cards reveal without blocking search or keyboard n
 
 test('visitor content remains usable without IntersectionObserver support',async({page})=>{
   await page.addInitScript(()=>{Object.defineProperty(window,'IntersectionObserver',{value:undefined,configurable:true});});
-  await mockApi(page);await page.goto('/#/home');
+  await mockApi(page);await page.goto('/home');
   await expect(page.getByRole('heading',{name:/A little closer/})).toBeVisible();
   await expect(page.getByRole('link',{name:'Explore nature in Udupi',exact:true})).toBeVisible();
   await expect(page.locator('.ud-reading-progress')).toHaveCount(0);
-  await page.getByRole('link',{name:'Explore nature in Udupi',exact:true}).click();await expect(page).toHaveURL(/#\/nature$/);
+  await page.getByRole('link',{name:'Explore nature in Udupi',exact:true}).click();await expect(page).toHaveURL(/\/nature$/);
   await expect(page.getByRole('heading',{name:'A breath of fresh air.'})).toBeVisible();
 });
 
@@ -980,7 +980,7 @@ test('dashboard edit cards open prefilled forms and save all five existing recor
  await page.route(api+'/v1/admin/content/*/41',route=>{
   expect(route.request().method()).toBe('POST');expect(route.request().headers()['authorization']).toBe('Bearer '+token);const body=multipartRecord(route.request()).data;saves.push({path:route.request().url(),body});return route.fulfill({json:{id:41}});
  });
- await page.goto('/#/admin');await signIn(page);
+ await page.goto('/admin');await signIn(page);
  for(const [label,kind] of [['Nature','nature'],['Culture','culture'],['Food','food'],['Stories','story'],['Ads','ads']]){
   await page.getByRole('link',{name:new RegExp('Edit '+label)}).click();await expect(page.getByRole('heading',{name:'Edit '+label,exact:true})).toBeVisible();
   const recordName=kind==='story'?'Existing story':kind==='ads'?'Existing ad':'Existing '+kind;
@@ -1028,10 +1028,12 @@ test('editors pick related records by section and visitors can click the full ca
   await page.route(api + '/v1/blogs/getBlogs', route => route.fulfill({ json: [story] }));
   await page.route(api + '/v1/blogs/getBlogs/63', route => route.fulfill({ json: story }));
 
-  await page.goto('/#/admin');
+  await page.goto('/admin');
   await signIn(page);
   await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toBeVisible();
-  await page.goto('/#/edit-entry/nature/41');
+  await page.route(api + '/v1/nature/getNature', route => route.fulfill({ json: [source] }));
+  await page.getByRole('link', { name: /Edit Nature/ }).click();
+  await page.getByRole('link', { name: 'Edit Forest Trail', exact: true }).click();
   await expect(page.getByLabel('Place name')).toHaveValue(source.name);
   await page.locator('summary').filter({ hasText: 'Related places' }).click();
   const section = page.getByRole('combobox', { name: 'Related place section' });
@@ -1058,20 +1060,20 @@ test('editors pick related records by section and visitors can click the full ca
     name: card.title, description: card.summary, link: card.href, imageUrl: '',
   })));
 
-  await page.goto('/#/nature/forest-trail');
+  await page.goto('/nature/forest-trail');
   const storyCard = page.locator('.ud-related-card').filter({ hasText: story.title });
   await storyCard.getByRole('heading', { name: story.title }).click({ force: true });
-  await expect(page).toHaveURL(/#\/story\/by-the-sea$/);
+  await expect(page).toHaveURL(/\/story\/by-the-sea$/);
   const foodCard = page.locator('.ud-related-card').filter({ hasText: food.name });
   await foodCard.getByRole('heading', { name: food.name }).click({ force: true });
-  await expect(page).toHaveURL(/#\/food\/coastal-cafe$/);
+  await expect(page).toHaveURL(/\/food\/coastal-cafe$/);
   await expect(page.getByRole('heading', { level: 1, name: food.name })).toBeVisible();
 });
 
 test('visitors browse upcoming and past events without changing the home page',async({page})=>{
  await mockApi(page);const events=[{id:1,details:{article:{name:'Coastal music',location:'Malpe',descr:'Music by the sea.',images:['assets/images/a6.jpg'],link:'https://example.invalid/event'},startsOn:'2099-12-10',endsOn:'2099-12-10'}},{id:2,details:{article:{name:'Heritage gathering'},startsOn:'2020-01-01',endsOn:'2020-01-02'}}];
  await page.route(api+'/v1/events',route=>route.fulfill({json:events}));await page.route(api+'/v1/events/1',route=>route.fulfill({json:events[0]}));
- await page.setViewportSize({width:390,height:844});await page.goto('/#/home');await expect(page.locator('.home-editorial')).toHaveCount(0);await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('dialog',{name:'Explore Udupi'}).getByRole('link',{name:'Events',exact:true}).click();
+ await page.setViewportSize({width:390,height:844});await page.goto('/home');await expect(page.locator('.home-editorial')).toHaveCount(0);await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('dialog',{name:'Explore Udupi'}).getByRole('link',{name:'Events',exact:true}).click();
  const upcoming=page.locator('section').filter({has:page.getByRole('heading',{name:'Upcoming & announced',exact:true})});const past=page.locator('section').filter({has:page.getByRole('heading',{name:'Past events',exact:true})});await expect(upcoming).toContainText('Coastal music');await expect(upcoming).not.toContainText('Heritage gathering');await expect(past).toContainText('Heritage gathering');await upcoming.getByRole('link').click();await expect(page.getByRole('heading',{name:'Coastal music',exact:true})).toBeVisible();await expect(page.getByText('Music by the sea.')).toBeVisible();await expect(page.getByRole('link',{name:'Event website ↗'})).toHaveAttribute('href','https://example.invalid/event');await expect(page.locator('body')).toHaveJSProperty('scrollWidth',390);
 });
 
@@ -1080,7 +1082,7 @@ test('admin saves five event photos atomically and retries an uncertain response
  await page.route(api+'/v1/admin/content/events',route=>{
   expect(route.request().headers()['authorization']).toBe('Bearer '+token);attempts++;const parsed=multipartRecord(route.request());keys.push(parsed.key);payloads.push(parsed.data);expect((parsed.body.match(/filename="photo/g)||[]).length).toBe(5);return route.fulfill({status:attempts===1?503:200,json:{id:81,kind:'events'}});
  });
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:/Add Events/}).click();await page.getByLabel('Title').fill('Music in Udupi');await page.getByLabel('Location', {exact:false}).fill('Ajjarkad Stadium, Udupi');await page.getByLabel('Taluk').selectOption('Udupi');await page.getByLabel('Start date').fill('2099-11-10');await page.getByLabel('End date').fill('2099-11-11');
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:/Add Events/}).click();await page.getByLabel('Title').fill('Music in Udupi');await page.getByLabel('Location', {exact:false}).fill('Ajjarkad Stadium, Udupi');await page.getByLabel('Taluk').selectOption('Udupi');await page.getByLabel('Start date').fill('2099-11-10');await page.getByLabel('End date').fill('2099-11-11');
  const photos=page.getByLabel('Record photos',{exact:true});await photos.setInputFiles(Array.from({length:6},(_,i)=>photoFile('photo'+i+'.png')));await expect(page.getByRole('alert')).toContainText('up to 5');expect(attempts).toBe(0);
  await photos.setInputFiles(Array.from({length:5},(_,i)=>photoFile('photo'+i+'.png')));await page.getByRole('button',{name:'Publish Event',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Saving could not be confirmed');await expect(page.getByLabel('Title')).toBeDisabled();
  await page.getByRole('button',{name:'Publish Event',exact:true}).click();await expect(page.getByRole('heading',{name:'Published successfully'})).toBeVisible();expect(attempts).toBe(2);expect(keys[0]).toBe(keys[1]);expect(payloads[0]).toEqual(payloads[1]);expect(payloads[0].article.images).toHaveLength(5);
@@ -1089,20 +1091,20 @@ test('admin saves five event photos atomically and retries an uncertain response
 test('animated loading page clears after success and failure and respects reduced motion',async({page})=>{
  await mockApi(page);let release!:()=>void;const pending=new Promise<void>(resolve=>release=resolve);
  await page.route(api+'/v1/nature/getNature',async route=>{await pending;await route.fulfill({json:[]});});
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/#/nature');const loader=page.getByRole('status',{name:'Loading content',exact:true});await expect(loader).toBeVisible();await expect(loader.locator('.orbit-one')).toHaveCSS('animation-name','none');release();await expect(loader).toBeHidden();
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/nature');const loader=page.getByRole('status',{name:'Loading content',exact:true});await expect(loader).toBeVisible();await expect(loader.locator('.orbit-one')).toHaveCSS('animation-name','none');release();await expect(loader).toBeHidden();
  let fail!:()=>void;const failed=new Promise<void>(resolve=>fail=resolve);await page.route(api+'/v1/food/getFood',async route=>{await failed;await route.fulfill({status:503,json:{}});});await page.getByRole('link',{name:'Food',exact:true}).first().click();await expect(loader).toBeVisible();await expect(page.getByRole('heading',{name:'Follow your appetite.'})).toBeVisible();await expect(page.getByRole('link',{name:'Udupi Darshan Logo'})).toBeEnabled();fail();await expect(loader).toBeHidden();await expect(page.getByRole('alert')).toBeVisible();
 });
 
 test('admin removes and replaces saved images, chooses a main photo and saves the final gallery',async({page})=>{
  await mockApi(page);let saved:any;const original={id:51,name:'Beach record',category:'Nature',label:'Beach List',link:'/beach',images:['assets/images/a6.jpg','assets/images/c2.jpg'],keyPoints:[],discover:[],impInfo:[],dontMissThese:[],howToVisit:null};
  await page.route(api+'/v1/nature/getNature',r=>r.fulfill({json:[original]}));await page.route(api+'/v1/nature/51',r=>r.fulfill({json:original}));await page.route(api+'/v1/admin/content/nature/51',r=>{saved=multipartRecord(r.request()).data;return r.fulfill({json:{id:51,kind:'nature'}});});
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:/Edit Nature/}).click();await page.getByRole('link',{name:'Edit Beach record',exact:true}).click();const gallery=page.getByRole('group',{name:'Record photos gallery',exact:true});await expect(gallery.locator('figure')).toHaveCount(2);
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:/Edit Nature/}).click();await page.getByRole('link',{name:'Edit Beach record',exact:true}).click();const gallery=page.getByRole('group',{name:'Record photos gallery',exact:true});await expect(gallery.locator('figure')).toHaveCount(2);
  await gallery.getByRole('button',{name:'Remove record photos photo 1',exact:true}).click();await expect(gallery.locator('figure')).toHaveCount(1);await page.getByLabel('Record photos',{exact:true}).setInputFiles(photoFile());await expect(gallery.locator('figure')).toHaveCount(2);await gallery.getByRole('button',{name:'Use record photos photo 2 as main',exact:true}).click();await page.getByRole('button',{name:'Save changes',exact:true}).click();await expect(page.getByRole('heading',{name:'Changes saved'})).toBeVisible();expect(saved.images).toHaveLength(2);expect(saved.images[0]).toMatch(/^upload:/);expect(saved.images[1]).toBe('assets/images/c2.jpg');expect(saved.images).not.toContain('assets/images/a6.jpg');
 });
 
 test('removing an advertisement image requires a replacement before saving',async({page})=>{
  await mockApi(page);let saves=0;const ad={id:17,title:'Local ad',imageUrl:'assets/images/c2.jpg',link:''};await page.route(api+'/v1/ads',r=>r.fulfill({json:[ad]}));await page.route(api+'/v1/ads/17',r=>r.fulfill({json:ad}));await page.route(api+'/v1/admin/content/ads/17',r=>{saves++;expect(multipartRecord(r.request()).data.imageUrl).toMatch(/^upload:/);return r.fulfill({json:{id:17}});});
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:/Edit Ads/}).click();await page.getByRole('link',{name:'Edit Local ad',exact:true}).click();await page.getByRole('button',{name:'Remove ad image photo 1',exact:true}).click();await page.getByRole('button',{name:'Save changes'}).click();await expect(page.getByRole('alert')).toContainText('Choose an image');expect(saves).toBe(0);await page.getByLabel('Ad image',{exact:true}).setInputFiles(photoFile());await page.getByRole('button',{name:'Save changes'}).click();await expect(page.getByRole('heading',{name:'Changes saved'})).toBeVisible();expect(saves).toBe(1);
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:/Edit Ads/}).click();await page.getByRole('link',{name:'Edit Local ad',exact:true}).click();await page.getByRole('button',{name:'Remove ad image photo 1',exact:true}).click();await page.getByRole('button',{name:'Save changes'}).click();await expect(page.getByRole('alert')).toContainText('Choose an image');expect(saves).toBe(0);await page.getByLabel('Ad image',{exact:true}).setInputFiles(photoFile());await page.getByRole('button',{name:'Save changes'}).click();await expect(page.getByRole('heading',{name:'Changes saved'})).toBeVisible();expect(saves).toBe(1);
 });
 
 
@@ -1116,7 +1118,7 @@ test('dashboard statistics show live totals and retry failures without misleadin
   return route.fulfill({json:{nature:42,culture:18,food:19,stories:3,events:0,ads:2}});
  });
  await page.setViewportSize({width:390,height:844});
- await page.goto('/#/admin'); await signIn(page);
+ await page.goto('/admin'); await signIn(page);
  const statistics=page.getByRole('region',{name:'Content at a glance'});
  await expect(statistics.getByRole('status')).toContainText('could not load');
  await expect(statistics.locator('.number')).toHaveText(['—','—','—','—','—','—']);
@@ -1145,7 +1147,7 @@ for (const section of ['nature','culture','food','story']) {
   ];
   const record={id:62,name:'Test destination',title:'Test story',category:section,content:'Story text',submittedBy:'Visitor',descr:'Destination description',images:['assets/images/c2.jpg','assets/images/a6.jpg'],keyPoints:[],discover:[],impInfo:[],dontMissThese:related,howToVisit:null,link:''};
   await page.route(api+(section==='story'?'/v1/blogs/getBlogs/62':`/v1/${section}/62`),r=>r.fulfill({json:record}));
-  await page.goto(section==='story'?'/#/story/62':`/#/details/${section}/62`);
+  await page.goto(section==='story'?'/story/62':`/details/${section}/62`);
   const recommendations=page.locator('section.ud-section').filter({has:page.getByRole('heading',{name:section==='story'?'Keep exploring.':'Don’t miss these.',exact:true})});
   await expect(recommendations.getByRole('heading',{name:'Nearby cafe',exact:true})).toBeVisible();
   await expect(recommendations.getByRole('heading',{name:'Another stop',exact:true})).toBeVisible();
@@ -1153,7 +1155,7 @@ for (const section of ['nature','culture','food','story']) {
   await expect(photo).toHaveAttribute('src','assets/images/a6.jpg');
   await expect(recommendations.getByRole('img')).toHaveCount(1);
   await expect(recommendations.getByText('Related visitor information',{exact:true})).toBeVisible();
-  await expect(recommendations.getByRole('link',{name:'View details'})).toHaveAttribute('href','#/details/nature/63');
+  await expect(recommendations.getByRole('link',{name:'View details'})).toHaveAttribute('href','/details/nature/63');
   await expect(page.getByRole('heading',{level:1,name:section==='story'?'Test story':'Test destination',exact:true})).toHaveCount(1);
   await expect(page.getByText(section==='story'?'Story text':'Destination description',{exact:true})).toBeVisible();
   const mainPhoto=page.locator(section==='story'?'.story-cover':'.gallery-main');
@@ -1168,7 +1170,7 @@ for (const section of ['nature','culture','food','story']) {
 test('advertisement photos remain visible on the dedicated advertisements page', async ({page}) => {
  await mockApi(page);
  await page.route(api+'/v1/ads',r=>r.fulfill({json:[{id:1,title:'Local business advertisement',imageUrl:'assets/images/ads2.png'}]}));
- await page.goto('/#/advertisements');
+ await page.goto('/advertisements');
  const ad=page.getByRole('article').filter({has:page.getByRole('heading',{name:'Local business advertisement'})});
  await expect(ad.locator('img')).toHaveAttribute('src','assets/images/ads2.png');
  await expect(ad.locator('img')).toBeVisible();
@@ -1180,7 +1182,7 @@ for(const [kind,path] of [['nature','/nature/getNature'],['culture','/culture/ge
   await page.route(api+'/v1'+path,r=>r.fulfill({json:[{id:91,name:'Record to delete',title:'Record to delete'}]}));
   const endpoint=kind==='story'?'/blogs/deleteBlogs/91':`/${kind}/delete${kind[0].toUpperCase()+kind.slice(1)}/91`;
   await page.route(api+'/v1'+endpoint,r=>{expect(r.request().method()).toBe('DELETE');expect(r.request().headers()['authorization']).toBe('Bearer '+token);attempts++;return r.fulfill({status:attempts===1?503:204});});
-  await page.goto('/#/admin');await signIn(page);
+  await page.goto('/admin');await signIn(page);
   await page.getByRole('link',{name:new RegExp('Edit '+(kind==='story'?'Stories':kind[0].toUpperCase()+kind.slice(1)))}).click();
   await page.getByRole('button',{name:'Delete Record to delete',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Delete record',exact:true});
@@ -1198,7 +1200,7 @@ test('trending fire badge appears only on selected current events and their deta
  const current=event(71,'Trending gathering','2999-12-01',true);
  await page.route(api+'/v1/events',r=>r.fulfill({json:[current,event(72,'Regular gathering','2999-12-02',false),event(73,'Old gathering','2000-01-01',true)]}));
  await page.route(api+'/v1/events/71',r=>r.fulfill({json:current}));
- await page.goto('/#/events');await expect(page.locator('.trending-badge')).toHaveCount(1);
+ await page.goto('/events');await expect(page.locator('.trending-badge')).toHaveCount(1);
  await page.getByRole('link').filter({has:page.getByRole('heading',{name:'Trending gathering',exact:true})}).click();
  await expect(page.locator('.trending-badge')).toHaveText('Trending');await expect(page.locator('.trending-badge .bi-fire')).toHaveCount(1);
 });
@@ -1206,7 +1208,7 @@ test('trending fire badge appears only on selected current events and their deta
 test('admin can mark an event as trending when publishing',async({page})=>{
  await mockApi(page);let saved:any;
  await page.route(api+'/v1/admin/content/events',r=>{saved=multipartRecord(r.request()).data;return r.fulfill({json:{id:75,kind:'events'}});});
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:/Add Events/}).click();
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:/Add Events/}).click();
  await page.getByLabel('Title',{exact:false}).fill('New gathering');await page.getByLabel('Location',{exact:false}).fill('Community hall, Kapu');await page.getByLabel('Taluk').selectOption('Kapu');await page.getByRole('checkbox',{name:/Mark as trending/}).check();
  await page.getByRole('button',{name:'Publish Event',exact:true}).click();await expect(page.getByRole('heading',{name:'Published successfully'})).toBeVisible();expect(saved.featured).toBe(true);expect(saved.district).toBe('Udupi');expect(saved.taluk).toBe('Kapu');
 });
@@ -1217,27 +1219,29 @@ test('a loaded edit form offers confirmed deletion and returns to its record lis
  await page.route(api+'/v1/nature/getNature',r=>r.fulfill({json:removed?[]:[record]}));
  await page.route(api+'/v1/nature/92',r=>r.fulfill({json:record}));
  await page.route(api+'/v1/nature/deleteNature/92',r=>{removed=true;return r.fulfill({status:204});});
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:/Edit Nature/}).click();await page.getByRole('link',{name:'Edit Editable place',exact:true}).click();
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:/Edit Nature/}).click();await page.getByRole('link',{name:'Edit Editable place',exact:true}).click();
  await expect(page.getByLabel('Place name')).toHaveValue('Editable place');await page.getByRole('button',{name:'Delete Editable place',exact:true}).click();
  await page.getByRole('dialog',{name:'Delete record',exact:true}).getByRole('button',{name:'Delete permanently'}).click();
- await expect(page).toHaveURL(/#\/admindashboard\/content\/nature$/);await expect(page.getByRole('heading',{name:'No records yet'})).toBeVisible();
+ await expect(page).toHaveURL(/\/admindashboard\/content\/nature$/);await expect(page.getByRole('heading',{name:'No records yet'})).toBeVisible();
 });
 
 
 test('admin offers the current Nature and Culture categories and preserves legacy labels', async ({page}) => {
  await mockApi(page);
- await page.goto('/#/admin');await signIn(page);
+ await page.goto('/admin');await signIn(page);
  await expect(page.getByRole('heading',{name:'Admin dashboard',exact:true})).toBeVisible();
  await page.getByRole('link',{name:/Add Nature/}).click();
  await expect(page.locator('select[formcontrolname="label"]')).toHaveCount(1);
  await expect(page.locator('select[formcontrolname="label"]').locator('option')).toHaveText(['Choose a section','Parks','Hills','Lakes','Rivers','Beaches','Waterfalls','Wildlife','Activities','Islands']);
- await page.goto('/#/admindashboard');
+ await page.getByRole('link',{name:'Dashboard',exact:true}).click();
  await page.getByRole('link',{name:/Add Culture/}).click();
  await expect(page.locator('select[formcontrolname="label"]').locator('option')).toHaveText(['Choose a section','Temples','Mosques','Churches','Religious Architecture','Native Art','Historical Places','Traditions','Festivals']);
  await page.route(api+'/v1/culture/98',r=>r.fulfill({json:{id:98,name:'Existing temple',label:'Mathas',link:'/temple',images:[]}}));
- await page.goto('/#/admindashboard');
+ await page.getByRole('link',{name:'Dashboard',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Admin dashboard',exact:true})).toBeVisible();
- await page.goto('/#/edit-entry/culture/98');
+ await page.route(api+'/v1/culture/getCulture',r=>r.fulfill({json:[{id:98,name:'Existing temple',label:'Mathas'}]}));
+ await page.getByRole('link',{name:/Edit Culture/}).click();
+ await page.getByRole('link',{name:'Edit Existing temple',exact:true}).click();
  await expect(page.locator('select[formcontrolname="label"]')).toHaveValue('Mathas');
  await expect(page.locator('select[formcontrolname="label"]').getByRole('option',{name:'Temples',exact:true})).toHaveCount(1);
 });
@@ -1245,7 +1249,7 @@ test('admin offers the current Nature and Culture categories and preserves legac
 test('admin requires an allowed Udupi taluk and venue before saving an event', async ({page}) => {
  await mockApi(page);let saved:any;let calls=0;
  await page.route(api+'/v1/admin/content/events',r=>{calls++;saved=multipartRecord(r.request()).data;return r.fulfill({json:{id:84,kind:'events'}});});
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:/Add Events/}).click();
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:/Add Events/}).click();
  await page.getByLabel('Title',{exact:false}).fill('Local celebration');
  await page.getByRole('button',{name:'Publish Event',exact:true}).click();expect(calls).toBe(0);
  await expect(page.getByLabel('Taluk').locator('option')).toHaveText(['Choose the venue’s taluk','Udupi','Kapu','Brahmavara','Kundapura','Byndoor','Karkala','Hebri']);
@@ -1263,7 +1267,7 @@ test('admin can review and correct an unclassified legacy event through protecte
  await page.route(api+'/v1/admin/events',r=>{expect(r.request().headers()['authorization']).toMatch(/^Bearer /);reads++;return r.fulfill({json:[legacy]});});
  await page.route(api+'/v1/admin/events/92',r=>{expect(r.request().headers()['authorization']).toMatch(/^Bearer /);reads++;return r.fulfill({json:legacy});});
  await page.route(api+'/v1/admin/content/events/92',r=>{saved=multipartRecord(r.request()).data;return r.fulfill({json:{id:92,kind:'events'}});});
- await page.goto('/#/admin');await signIn(page);
+ await page.goto('/admin');await signIn(page);
  await page.getByRole('link',{name:/Edit Events/}).click();
  await page.getByRole('link',{name:'Edit Legacy community event',exact:true}).click();
  await expect(page.getByLabel('Taluk')).toHaveValue('');
@@ -1275,18 +1279,18 @@ test('admin can review and correct an unclassified legacy event through protecte
 
 
 test('mobile navigation releases its backdrop when switching to desktop', async ({page}) => {
- await mockApi(page);await page.setViewportSize({width:390,height:844});await page.goto('/#/home');
+ await mockApi(page);await page.setViewportSize({width:390,height:844});await page.goto('/home');
  await page.getByRole('button',{name:'Open navigation'}).click();
  await expect(page.locator('.offcanvas-backdrop')).toBeVisible();
  await page.setViewportSize({width:1280,height:900});
  await expect(page.locator('.offcanvas-backdrop')).toHaveCount(0);
  await page.locator('app-navbar .navbar-collapse').getByRole('link',{name:'Nature',exact:true}).click();
- await expect(page).toHaveURL(/#\/nature$/);
+ await expect(page).toHaveURL(/\/nature$/);
 });
 
 
 test('failed page download offers recovery and reaches the intended page', async ({page}) => {
- await mockApi(page);await page.goto('/#/home');
+ await mockApi(page);await page.goto('/home');
  await expect(page.locator('app-navbar')).toBeVisible();
  await page.route('**/chunk-*.js',route=>route.abort('failed'));
  await page.locator('app-navbar .navbar-collapse').getByRole('link',{name:'Culture',exact:true}).click();
@@ -1294,7 +1298,7 @@ test('failed page download offers recovery and reaches the intended page', async
  await expect(page.locator('#loading-animation')).toBeHidden();
  await page.unroute('**/chunk-*.js');
  await page.getByRole('button',{name:'Reload page',exact:true}).click();
- await expect(page).toHaveURL(/#\/culture$/);
+ await expect(page).toHaveURL(/\/culture$/);
  await expect(page.getByRole('heading',{name:'Traditions worth discovering.',exact:true})).toBeVisible();
 });
 
@@ -1304,10 +1308,10 @@ test('a stalled content request does not block navigation to another section', a
  let release!:()=>void;const stalled=new Promise<void>(resolve=>release=resolve);
  await page.route(api+'/v1/nature/getNature',async route=>{await stalled;try{await route.fulfill({json:[]});}catch{}});
  try {
-  await page.goto('/#/nature');
+  await page.goto('/nature');
   await expect(page.locator('app-explore-collection [role="status"]')).toBeVisible();
   await page.locator('app-navbar .navbar-collapse').getByRole('link',{name:'Culture',exact:true}).click();
-  await expect(page).toHaveURL(/#\/culture$/);
+  await expect(page).toHaveURL(/\/culture$/);
   await expect(page.getByRole('heading',{name:'Traditions worth discovering.',exact:true})).toBeVisible();
   await expect(page.locator('#loading-animation')).toBeHidden();
  } finally { release(); }
@@ -1339,7 +1343,7 @@ async function mockHomepage(page:Page,extraSponsors=0){
 
 test('admin arranges cards and photos in a saved homepage draft, then publishes the same layout',async({page},testInfo)=>{
  const home=await mockHomepage(page);
- await page.goto('/#/admin');await signIn(page);
+ await page.goto('/admin');await signIn(page);
  await page.getByRole('link',{name:'Customize homepage',exact:false}).click();
  await expect(page.getByRole('heading',{name:'Design your homepage'})).toBeVisible();
  const library=page.getByRole('complementary',{name:'Card library'});
@@ -1369,7 +1373,7 @@ test('admin arranges cards and photos in a saved homepage draft, then publishes 
  await expect(featureCards.locator('h3')).toHaveText(['Coastal memory','Heritage temple','Local lunch']);
  await page.getByRole('button',{name:'Publish homepage',exact:true}).click();
  await expect(page.getByRole('status')).toContainText('Homepage published');expect(home.state.published).toBe(true);
- await page.goto('/#/home');
+ await page.goto('/home');
  await expect(page.getByRole('heading',{name:'The owner’s guide to Udupi',exact:true})).toBeVisible();
  await expect(page.locator('.home-section').filter({has:page.getByRole('heading',{name:'Our favourites',exact:true})}).locator('h3')).toHaveText(['Coastal memory','Heritage temple','Local lunch']);
  await expect(page.getByRole('img',{name:'Beach spotlight'})).toHaveAttribute('src','assets/images/c2.jpg');
@@ -1377,12 +1381,12 @@ test('admin arranges cards and photos in a saved homepage draft, then publishes 
  const heritage = {id:2,name:'Heritage temple',category:'Culture',images:[],dontMissThese:[]};
  await page.route(api+'/v1/culture/2', route => route.fulfill({json:heritage}));
  await page.getByRole('link').filter({has:page.getByRole('heading',{name:'Heritage temple',exact:true})}).click();
- await expect(page).toHaveURL(/#\/culture\/heritage-temple$/);
+ await expect(page).toHaveURL(/\/culture\/heritage-temple$/);
 });
 
 test('homepage editor rejects misplaced ads, filters the library and works on a phone',async({page})=>{
  await mockHomepage(page);await page.setViewportSize({width:390,height:844});
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:'Customize homepage',exact:false}).click();
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:'Customize homepage',exact:false}).click();
  const library=page.getByRole('complementary',{name:'Card library'});
  await page.getByLabel('Content type',{exact:true}).selectOption('food');await expect(library.locator('.library-card')).toHaveCount(1);
  await page.getByLabel('Content type',{exact:true}).selectOption('all');
@@ -1397,7 +1401,7 @@ test('homepage editor rejects misplaced ads, filters the library and works on a 
 
 
 test('homepage conflict preserves local choices and prevents overwriting another editor',async({page})=>{
- await mockHomepage(page);await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:'Customize homepage',exact:false}).click();
+ await mockHomepage(page);await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:'Customize homepage',exact:false}).click();
  await page.getByLabel('Headline',{exact:true}).fill('Keep my local draft');
  await page.route(api+'/v1/admin/landing-layout/draft',route=>route.fulfill({status:409,json:{detail:'Conflict'}}));
  await page.getByRole('button',{name:'Save draft',exact:true}).click();
@@ -1415,7 +1419,7 @@ test('a delayed custom homepage never flashes the original layout',async({page})
  let release!:()=>void;const pending=new Promise<void>(resolve=>release=resolve);
  await page.route(api+'/v1/landing-layout',async route=>{await pending;await route.fulfill({json:{configured:true,title:'Owner-selected homepage',intro:'Local favourites',sectionTitle:'Chosen for you',hero:null,features:[],sponsors:[]}});});
  await page.addInitScript(()=>{(window as any).originalHomepageSeen=false;new MutationObserver(()=>{if(document.querySelector('.home-intro'))(window as any).originalHomepageSeen=true;}).observe(document,{subtree:true,childList:true});});
- await page.goto('/#/home');
+ await page.goto('/home');
  await expect(page.getByRole('status')).toContainText('Loading your Udupi homepage');
  await expect(page.locator('.home-intro')).toHaveCount(0);
  release();
@@ -1427,7 +1431,7 @@ test('a delayed custom homepage never flashes the original layout',async({page})
 test('homepage read failures allow retry without flashing the default layout',async({page})=>{
  await mockApi(page);let attempts=0;
  await page.route(api+'/v1/landing-layout',route=>{attempts++;return attempts===1?route.fulfill({status:503,json:{}}):route.fulfill({json:{configured:false}});});
- await page.goto('/#/home');await expect(page.getByRole('alert')).toContainText('Unable to load the homepage');
+ await page.goto('/home');await expect(page.getByRole('alert')).toContainText('Unable to load the homepage');
  await expect(page.locator('.home-intro')).toHaveCount(0);
  await page.getByRole('button',{name:'Try again',exact:true}).click();
  await expect(page.locator('.home-intro')).toBeVisible();expect(attempts).toBe(2);
@@ -1439,7 +1443,7 @@ for(const width of [1280,390]){
   await mockApi(page);await page.setViewportSize({width,height:900});let searches=0;
   await page.route(api+'/v1/landing-layout',r=>r.fulfill({json:{configured:true,title:'Our Udupi',intro:'Handpicked places',sectionTitle:'Favourites',hero:null,features:[],sponsors:[]}}));
   await page.route(api+'/v1/destination-search',r=>{searches++;return r.fulfill({json:[{id:42,name:'Malpe Beach',category:'Nature',summary:'A sandy beach in Udupi'}]});});
-  await page.goto('/#/home');
+  await page.goto('/home');
   const search=page.getByRole('searchbox',{name:'Search destinations',exact:true});
   await expect(search).toBeVisible();expect(searches).toBe(0);
  await search.focus();await expect(search).toBeFocused();
@@ -1448,7 +1452,7 @@ for(const width of [1280,390]){
  await expect(page.locator('app-homepage-view nav[aria-label="Explore by interest"], app-homepage-view footer.browse')).toHaveCount(0);
   await expect(page.locator('app-navbar app-search')).toHaveCount(0);
   await search.fill('Malpe');await expect(page.getByRole('link',{name:/Malpe Beach/})).toBeVisible();
-  await search.press('Enter');await expect(page).toHaveURL(/#\/nature\/malpe-beach$/);expect(searches).toBe(1);
+  await search.press('Enter');await expect(page).toHaveURL(/\/nature\/malpe-beach$/);expect(searches).toBe(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  });
 }
@@ -1460,7 +1464,7 @@ test('Choukhat events stay separate, show source details and refresh after 24 ho
  await page.route(api+'/v1/events/choukhat',r=>{reads++;return r.fulfill({json:{sourceUrl:'https://www.choukhat.in/events-in-manipal',updatedAt:'2026-11-07T05:00:00Z',nextRefreshAt:'2026-11-08T05:00:00Z',stale:false,events:[
   {id:'upcoming',title:reads===1?'Candle Painting Workshop':'Updated Candle Painting Workshop',date:'2099-11-08',time:'4:00-6:00 pm',fee:'499/-',description:'Create and paint your own candle.',image:'assets/images/a6.jpg',registrationUrl:'https://forms.gle/example',venue:'Choukhat, Manipal'},
   {id:'past',title:'Past lantern workshop',date:'2001-11-06',time:'6:00-8:00pm',fee:'399/-',description:'A completed workshop.',image:null,registrationUrl:'https://forms.gle/past',venue:'Choukhat, Manipal'}]}});});
- await page.goto('/#/events');
+ await page.goto('/events');
  const section=page.getByRole('region',{name:'Choukhat events',exact:true});
  await expect(section.getByRole('heading',{name:'Candle Painting Workshop',exact:true})).toBeVisible();
  await expect(section.locator('app-event-badge')).toHaveCount(0);
@@ -1490,7 +1494,7 @@ test('an unavailable Choukhat source does not break the other event listings',as
  await page.route(api+'/v1/events',r=>r.fulfill({json:[{id:8,details:{article:{name:'Local sports meet'},startsOn:'2099-11-15',endsOn:null}}]}));
  let reads=0;
  await page.route(api+'/v1/events/choukhat',r=>{reads++;return reads===1?r.fulfill({status:503,json:{}}):r.fulfill({json:{sourceUrl:'https://www.choukhat.in/events-in-manipal',updatedAt:'2026-11-01T05:00:00Z',nextRefreshAt:'2026-11-02T05:00:00Z',stale:true,events:[{id:'cached',title:'Saved Choukhat listing',date:'2099-11-08',time:'4pm',fee:'Free',description:'Last successful listing',image:null,registrationUrl:null,venue:'Choukhat, Manipal'}]}});});
- await page.goto('/#/events');const section=page.getByRole('region',{name:'Choukhat events',exact:true});
+ await page.goto('/events');const section=page.getByRole('region',{name:'Choukhat events',exact:true});
  await expect(page.getByRole('heading',{name:'Local sports meet',exact:true})).toBeVisible();
  await expect(section.getByRole('status')).toContainText('latest listings could not be checked');
  await section.getByRole('button',{name:'Try again',exact:true}).click();
@@ -1504,10 +1508,10 @@ test('support local displays only managed ads and routes to external or internal
  const ads=[{id:31,title:'Local cafe',imageUrl:'assets/images/a6.jpg',externalLink:'https://example.org/cafe',internalLink:'local-cafe'}, {id:32,title:'Community shop',imageUrl:'assets/images/c2.jpg',externalLink:'',internalLink:'community-shop',description:'Local crafts and gifts. Open daily.'}];
  await page.route(api+'/v1/ads',r=>r.fulfill({json:ads}));
  await page.route(api+'/v1/ads/page/community-shop',r=>r.fulfill({json:ads[1]}));
- await page.goto('/#/advertisements');
- await expect(page.getByRole('link',{name:'View Local cafe',exact:true}).first()).toHaveAttribute('href','#/advertisements/local-cafe');
+ await page.goto('/advertisements');
+ await expect(page.getByRole('link',{name:'View Local cafe',exact:true}).first()).toHaveAttribute('href','/advertisements/local-cafe');
  await expect(page.locator('main img')).toHaveCount(2);
- await expect(page.getByRole('link',{name:'View Community shop',exact:true}).last()).toHaveAttribute('target','_blank');await page.goto('/#/advertisements/community-shop');
+ await expect(page.getByRole('link',{name:'View Community shop',exact:true}).last()).toHaveAttribute('target','_blank');await page.goto('/advertisements/community-shop');
  await expect(page).toHaveURL(/advertisements\/community-shop$/);
  await expect(page.getByRole('heading',{level:1})).toHaveText('Community shop');
  await expect(page.locator('main .gallery-main img')).toHaveCount(1);
@@ -1522,7 +1526,7 @@ test('support local displays only managed ads and routes to external or internal
 test('support local does not restore bundled ads when the database is empty or unavailable', async ({page}) => {
  await mockApi(page);
  await page.route(api+'/v1/ads',r=>r.fulfill({json:[]}));
- await page.goto('/#/advertisements');
+ await page.goto('/advertisements');
  await expect(page.getByText('New local businesses will appear here soon.')).toBeVisible();
  await expect(page.locator('main img')).toHaveCount(0);
  await page.route(api+'/v1/ads',r=>r.fulfill({status:503,json:{}}));
@@ -1537,14 +1541,14 @@ test('advertisement editor offers editable internal page name and persisted deta
  await page.route(api+'/v1/admin/content/ads/45',r=>{saved=multipartRecord(r.request()).data;return r.fulfill({json:{id:45,kind:'ads'}});});
  await page.route(api+'/v1/ads',r=>r.fulfill({json:[{id:45,title:'Editable sponsor'}]}));
  await page.route(api+'/v1/ads/45',r=>r.fulfill({json:{id:45,title:'Editable sponsor',imageUrl:'https://example.org/ad.jpg',externalLink:'https://example.org/shop',internalLink:'editable-sponsor',description:'A neighbourhood business.'}}));
- await page.goto('/#/admin');await signIn(page);
+ await page.goto('/admin');await signIn(page);
  await page.getByRole('link',{name:/Edit Ads/}).click();
  await page.getByRole('link',{name:'Edit Editable sponsor',exact:true}).click();
  await expect(page.getByLabel('Website (optional)',{exact:true})).toHaveValue('https://example.org/shop');
  await expect(page.getByLabel('Internal link',{exact:true})).toHaveValue('editable-sponsor');
  await expect(page.getByLabel('Internal link',{exact:true})).toBeEditable();
  await page.getByLabel('Internal link',{exact:true}).fill('Coastal Cafe');
- await expect(page.getByText('Page address: /#/advertisements/coastal-cafe')).toBeVisible();
+ await expect(page.getByText('Page address: /advertisements/coastal-cafe')).toBeVisible();
  await expect(page.getByLabel('Advertisement details',{exact:false})).toHaveValue('A neighbourhood business.');
  await page.getByLabel('Advertisement details',{exact:false}).fill('Fresh coffee and coastal snacks.');
  await page.getByRole('button',{name:'Save changes',exact:true}).click();
@@ -1559,12 +1563,12 @@ test('homepage sponsor cards preserve external websites and internal detail page
  await mockApi(page);
  const card=(id:number,title:string,href:string)=>({kind:'ads',id,title,summary:'Local business',images:['assets/images/a6.jpg'],image:'assets/images/a6.jpg',href});
  await page.route(api+'/v1/landing-layout',r=>r.fulfill({json:{configured:true,title:'Discover Udupi',intro:'Local discoveries',sectionTitle:'Featured',hero:null,features:[],sponsors:[card(1,'External sponsor','HTTPS://example.org/shop'),card(2,'Internal sponsor','/advertisements/2')]}}));
- await page.goto('/#/home');
+ await page.goto('/home');
  const external=page.getByRole('link').filter({has:page.getByRole('heading',{name:'External sponsor',exact:true})});
  await expect(external).toHaveAttribute('href','https://example.org/shop');
  await expect(external).toHaveAttribute('target','_blank');
  await expect(external).toHaveAttribute('rel','noopener noreferrer');
- await expect(page.getByRole('link').filter({has:page.getByRole('heading',{name:'Internal sponsor',exact:true})})).toHaveAttribute('href','#/advertisements/2');
+ await expect(page.getByRole('link').filter({has:page.getByRole('heading',{name:'Internal sponsor',exact:true})})).toHaveAttribute('href','/advertisements/2');
 });
 
 test('homepage badges and detail dates agree in IST, with badges only on the landing page',async({page})=>{
@@ -1572,13 +1576,13 @@ test('homepage badges and detail dates agree in IST, with badges only on the lan
  const card={kind:'events',id:77,title:'Community festival',summary:'A local gathering.',images:[],image:null,href:'/events/77',eventDate:'2026-11-09',eventEndDate:'2026-11-10'};
  await page.route(api+'/v1/landing-layout',r=>r.fulfill({json:{configured:true,title:'Discover Udupi',intro:'Local discoveries',sectionTitle:'Featured',hero:card,features:[],sponsors:[]}}));
  await page.route(api+'/v1/events/77',r=>r.fulfill({json:{id:77,details:{article:{name:'Community festival',location:'Udupi'},startsOn:'2026-11-09',endsOn:'2026-11-10'}}}));
- await page.goto('/#/home');
+ await page.goto('/home');
  const badge=page.locator('main app-event-badge');
  await expect(badge.locator('.badge').first()).toHaveText('Event');
  await expect(badge.locator('time')).toHaveText('9 Nov');
  await expect(badge.locator('.text-bg-warning')).toHaveText('Event');
  await page.getByRole('link').filter({has:page.getByRole('heading',{name:'Community festival',exact:true})}).click();
- await expect(page).toHaveURL(/#\/events\/77$/);
+ await expect(page).toHaveURL(/\/events\/77$/);
  await expect(page.locator('app-event-badge')).toHaveCount(0);
  await expect(page.locator('main')).toContainText('9 Nov 2026');
 });
@@ -1593,7 +1597,7 @@ for(const timezoneId of ['America/Los_Angeles','Asia/Tokyo']){
    await page.route(api+'/v1/landing-layout',r=>r.fulfill({json:{configured:true,title:'Discover Udupi',intro:'Local discoveries',sectionTitle:'Featured',hero:card,features:[],sponsors:[]}}));
    await page.route(api+'/v1/events',r=>r.fulfill({json:[{id:77,details}]}));
    await page.route(api+'/v1/events/77',r=>r.fulfill({json:{id:77,details}}));
-   await page.goto('/#/home');await expect(page.locator('app-event-badge time')).toHaveText('9 Nov');
+   await page.goto('/home');await expect(page.locator('app-event-badge time')).toHaveText('9 Nov');
    await expect(page.locator('app-event-badge .text-bg-warning')).toHaveText('Event');
    await page.getByRole('link').filter({has:page.getByRole('heading',{name:'Community festival',exact:true})}).click();
    await expect(page.locator('main')).toContainText('9 Nov 2026');await expect(page.locator('app-event-badge')).toHaveCount(0);
@@ -1613,7 +1617,7 @@ for(const timezoneId of ['America/Los_Angeles','Asia/Tokyo']){
     expect(route.request().postDataJSON()).toEqual({ email: 'tejasvisacharya@gmail.com', code: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
     return route.fulfill({ body: token });
   });
-  await page.goto('/#/admin');
+  await page.goto('/admin');
   await page.getByRole('link', { name: 'Need help signing in?' }).click();
   await expect(page.getByRole('heading', { name: 'Help signing in' })).toBeVisible();
   await page.getByLabel('Admin email address').fill('tejasvisacharya@gmail.com');
@@ -1621,7 +1625,7 @@ for(const timezoneId of ['America/Los_Angeles','Asia/Tokyo']){
   await expect(page.getByRole('button', { name: 'Resend code' })).toBeDisabled();
   await page.getByLabel('Email code').fill('a1b2c3d4e5f60718293a4b5c6d7e8f90');
   await page.getByRole('button', { name: 'Verify and sign in' }).click();
-  await expect(page).toHaveURL(/#\/admindashboard$/);
+  await expect(page).toHaveURL(/\/admindashboard$/);
  });
 
  test('mobile email recovery validates passwords and allows correction after a bad code', async ({ page }) => {
@@ -1636,7 +1640,7 @@ for(const timezoneId of ['America/Los_Angeles','Asia/Tokyo']){
     return route.fulfill(resetRequests === 1 ? { status: 401, body: '{}' } : { body: 'Password updated' });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/forgotpassword');
+  await page.goto('/forgotpassword');
   await page.getByRole('button', { name: 'Forgot password', exact: true }).click();
   await page.getByLabel('Admin email address').fill('tejasvisacharya@gmail.com');
   await page.getByRole('button', { name: 'Send email code' }).click();
@@ -1668,9 +1672,9 @@ for(const timezoneId of ['America/Los_Angeles','Asia/Tokyo']){
     return route.fulfill(changes === 1 ? { status: 403, body: '{}' } : { body: 'Password changed' });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/admin'); await signIn(page);
+  await page.goto('/admin'); await signIn(page);
   await page.getByRole('link', { name: 'Change password', exact: true }).click();
-  await expect(page).toHaveURL(/#\/admindashboard\/change-password$/);
+  await expect(page).toHaveURL(/\/admindashboard\/change-password$/);
   await page.getByLabel('Current password', { exact: true }).fill('fixture-password');
   await page.getByLabel('New password', { exact: true }).fill('Password123456!');
   await expect(page.getByText('Very weak', { exact: true })).toBeVisible();
@@ -1690,14 +1694,14 @@ for(const timezoneId of ['America/Los_Angeles','Asia/Tokyo']){
   await expect(page.getByRole('status')).toContainText('All sessions have been signed out');
   await page.getByRole('link', { name: 'Sign in with your new password' }).click();
   await expect(page.getByLabel('Username')).toBeVisible();
-  await page.goto('/#/admindashboard/change-password');
-  await expect(page).toHaveURL(/#\/admin\?access=required$/);
+  await page.goto('/admindashboard/change-password');
+  await expect(page).toHaveURL(/\/admin\?access=required$/);
  });
 
  test('email recovery shows password strength while choosing a replacement password', async ({ page }) => {
   await mockApi(page);
   await page.route(api + '/v1/admin/email/request', route => route.fulfill({ body: 'Code sent' }));
-  await page.goto('/#/forgotpassword');
+  await page.goto('/forgotpassword');
   await page.getByRole('button', { name: 'Forgot password', exact: true }).click();
   await page.getByLabel('Admin email address').fill('tejasvisacharya@gmail.com');
   await page.getByRole('button', { name: 'Send email code' }).click();
@@ -1717,7 +1721,7 @@ for(const timezoneId of ['America/Los_Angeles','Asia/Tokyo']){
     return route.fulfill({ body: 'Check your inbox.' });
   });
   await page.clock.install();
-  await page.goto('/#/forgotpassword');
+  await page.goto('/forgotpassword');
   await page.getByLabel('Admin email address').fill('tejasvisacharya@gmail.com');
   await page.getByRole('button', { name: 'Send email code' }).click();
   await expect(page.getByRole('button', { name: 'Resend code' })).toBeDisabled();
@@ -1730,13 +1734,13 @@ for(const timezoneId of ['America/Los_Angeles','Asia/Tokyo']){
 for (const category of ['nature','culture','food']) {
  test(`information links require a genuine external value in ${category}`, async ({page}) => {
   await mockApi(page);
-  const values=[null,'','   ','https://udupi-darshan.web.app/#/food/example','https://example.invalid/visitor-info'];
+  const values=[null,'','   ','https://udupi-darshan.web.app/food/example','https://example.invalid/visitor-info'];
   await page.route(new RegExp('/v1/'+category+'/[0-9]+$'), route => {
     const index=Number(new URL(route.request().url()).pathname.split('/').pop())-700;
     return route.fulfill({json:{id:700+index,name:'Information test',category,label:category,descr:'A local destination.',images:[],dontMissThese:[],keyPoints:[],discover:[],impInfo:[],howToVisit:null,link:values[index]}});
   });
   for (let index=0;index<values.length;index++) {
-    await page.goto('/#/details/'+category+'/'+(700+index));
+    await page.goto('/details/'+category+'/'+(700+index));
     await expect(page.getByRole('heading',{level:1,name:'Information test',exact:true})).toBeVisible();
     const link=page.getByRole('link',{name:'More information ↗',exact:true});
     if(index===values.length-1) await expect(link).toHaveAttribute('href','https://example.invalid/visitor-info');
@@ -1747,9 +1751,9 @@ for (const category of ['nature','culture','food']) {
 
 test('event website follows the same optional external information rule',async({page})=>{
  await mockApi(page);
- let link='https://udupi-darshan.web.app/#/events/700';
+ let link='https://udupi-darshan.web.app/events/700';
  await page.route(api+'/v1/events/700',route=>route.fulfill({json:{id:700,details:{article:{name:'Local event',descr:'Community gathering',link,images:[]},startsOn:null,endsOn:null}}}));
- await page.goto('/#/events/700');await expect(page.getByRole('heading',{name:'Local event',exact:true})).toBeVisible();
+ await page.goto('/events/700');await expect(page.getByRole('heading',{name:'Local event',exact:true})).toBeVisible();
  await expect(page.getByRole('link',{name:'Event website ↗'})).toHaveCount(0);
  link='https://example.invalid/event';await page.reload();
  await expect(page.getByRole('link',{name:'Event website ↗'})).toHaveAttribute('href',link);
@@ -1757,14 +1761,14 @@ test('event website follows the same optional external information rule',async({
 
 test('food formatting is safe and legacy recommendations become distinct venues with working detail links',async({page})=>{
  await mockApi(page);await page.setViewportSize({width:1440,height:1100});
- const original={id:4,name:'Woodlands Restaurant',label:'Local food',category:'Food',location:'Udupi',descr:'A <b>traditional</b> restaurant with <i>freshly prepared</i> dishes.',images:[],keyPoints:['<strong>Cuisines</strong>: South Indian'],discover:['Try <em>filter coffee</em>.'],impInfo:['<b>Price range</b>: local menu','<script>window.foodInjected=true</script><b>Safe emphasis</b>'],howToVisit:{byCar:'Follow the <b>main road</b>.'},link:'https://udupi-darshan.web.app/#/food/woodlands',dontMissThese:[{name:'Copied feature',description:'Copied from another venue',imageUrl:'assets/images/h1.jpeg',link:'/woodlands-coffee'},{name:'Another copied feature',description:'Unrelated description',imageUrl:'assets/images/h1.jpeg',link:'/woodlands-snacks'}]};
+ const original={id:4,name:'Woodlands Restaurant',label:'Local food',category:'Food',location:'Udupi',descr:'A <b>traditional</b> restaurant with <i>freshly prepared</i> dishes.',images:[],keyPoints:['<strong>Cuisines</strong>: South Indian'],discover:['Try <em>filter coffee</em>.'],impInfo:['<b>Price range</b>: local menu','<script>window.foodInjected=true</script><b>Safe emphasis</b>'],howToVisit:{byCar:'Follow the <b>main road</b>.'},link:'https://udupi-darshan.web.app/food/woodlands',dontMissThese:[{name:'Copied feature',description:'Copied from another venue',imageUrl:'assets/images/h1.jpeg',link:'/woodlands-coffee'},{name:'Another copied feature',description:'Unrelated description',imageUrl:'assets/images/h1.jpeg',link:'/woodlands-snacks'}]};
  const food=(id:number,name:string,images:string[]=[])=>({...original,id,name,descr:'Visit '+name+' for a local food experience.',images,dontMissThese:[],keyPoints:[],discover:[],impInfo:[],link:'/food/'+id});
  const foods=[original,food(20,'Woodlands Restaurant'),food(5,'Cafe 7 Bees'),food(23,'Café 7 Bees'),food(10,'Ice Cream Parlour',['assets/images/Ideal_Ice_Cream.jpg']),food(11,'Coastal Kitchen')];
  await page.route(api+'/v1/food/getFood',route=>route.fulfill({json:foods}));
  await page.route(api+'/v1/destination-search',route=>route.fulfill({json:foods}));
  await page.route(/\/v1\/food\/[0-9]+$/,route=>route.fulfill({json:foods.find(item=>item.id===Number(new URL(route.request().url()).pathname.split('/').pop()))}));
  const images:string[]=[];page.on('request',request=>{if(request.resourceType()==='image')images.push(request.url());});
- await page.goto('/#/details/food/4');
+ await page.goto('/details/food/4');
  await expect(page.locator('.long-copy b')).toHaveText('traditional');await expect(page.locator('.long-copy i')).toHaveText('freshly prepared');
  await expect(page.locator('.destination-copy li strong')).toHaveText('Cuisines');
  await expect(page.locator('.destination-copy li em')).toHaveText('filter coffee');
@@ -1780,7 +1784,7 @@ test('food formatting is safe and legacy recommendations become distinct venues 
  await page.setViewportSize({width:390,height:844});await cards.screenshot({path:test.info().outputPath('food-recommendations-mobile.png')});
  await expect(cards.getByRole('link',{name:'View details'}).first()).toBeVisible();
  await cards.getByRole('article').filter({has:page.getByRole('heading',{name:'Ice Cream Parlour',exact:true})}).getByRole('link',{name:'View details',exact:true}).click();
- await expect(page).toHaveURL(/#\/food\/ice-cream-parlour$/);await expect(page.getByRole('heading',{level:1,name:'Ice Cream Parlour',exact:true})).toBeVisible();
+ await expect(page).toHaveURL(/\/food\/ice-cream-parlour$/);await expect(page.getByRole('heading',{level:1,name:'Ice Cream Parlour',exact:true})).toBeVisible();
 });
 
 
@@ -1796,7 +1800,7 @@ test('manual advertisement sizes produce full, half, third and quarter width car
  await mockApi(page);await mockLocalBusinessImages(page);await page.setViewportSize({width:1600,height:1000});
  let ads:any[]=[];await page.route(api+'/v1/ads',r=>r.fulfill({json:ads}));
  for(const [width,across,tier] of [[400,1,'large'],[1900,2,'medium'],[700,3,'small'],[2000,4,'xs']] as const){
-  ads=Array.from({length:across+1},(_,i)=>({...businessAd(i+1,width),layoutSize:tier}));await page.goto('/#/advertisements');await page.reload();
+  ads=Array.from({length:across+1},(_,i)=>({...businessAd(i+1,width),layoutSize:tier}));await page.goto('/advertisements');await page.reload();
   const tiles=page.locator('.ad-grid .ad-tile');await expect(tiles).toHaveCount(across+1);await expect(tiles.first()).toHaveAttribute('data-tier',tier);
   const boxes=await tiles.evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};}));
   for(let i=1;i<across;i++){expect(Math.abs(boxes[i].y-boxes[0].y)).toBeLessThan(2);expect(boxes[i].x).toBeGreaterThan(boxes[i-1].x);}
@@ -1816,19 +1820,19 @@ test('advertisement business pages preserve galleries, contacts and route change
  const second={...businessAd(72,800),title:'Neighbourhood Store',business:{...businessAd(72,800).business,tagline:''}};
  await page.route(api+'/v1/ads',r=>r.fulfill({json:[first,second]}));
  await page.route(api+'/v1/ads/page/shop-71',r=>r.fulfill({json:first}));await page.route(api+'/v1/ads/page/shop-72',r=>r.fulfill({json:second}));
- await page.goto('/#/advertisements');
+ await page.goto('/advertisements');
  const tile=page.locator('.ad-tile[data-id="71"]');await expect(tile).not.toContainText('handmade');await expect(tile.locator('.tagline')).toHaveText('Made for everyday life');await expect(tile.locator('.category')).toHaveText('Shopping');await expect(tile.getByRole('link',{name:'Call',exact:true})).toBeVisible();await expect(tile.getByText('View website',{exact:true})).toBeVisible();await expect(tile.getByText('View details',{exact:true})).toBeVisible();await expect(page.locator('.ad-tile[data-id="72"] .tagline')).toHaveCount(0);
- await expect(page.getByRole('link',{name:'View Coastal Crafts',exact:true}).last()).toHaveAttribute('target','_blank');await page.goto('/#/advertisements/shop-71');
+ await expect(page.getByRole('link',{name:'View Coastal Crafts',exact:true}).last()).toHaveAttribute('target','_blank');await page.goto('/advertisements/shop-71');
  await expect(page).toHaveURL(/advertisements\/shop-71$/);await expect(page.getByRole('heading',{level:1})).toHaveText('Coastal Crafts');await expect(page.locator('.ad-description b')).toHaveText('handmade');
  await page.getByRole('button',{name:'View photo 2 of Coastal Crafts'}).click();await expect(page.locator('.gallery-main img')).toHaveAttribute('src',first.images[1]);
  await expect(page.locator('.contact-card a').filter({hasText:'Call'})).toHaveAttribute('href','tel:+919000000000');await expect(page.getByRole('heading',{name:'What they offer'})).toBeVisible();
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:test.info().outputPath('local-business-mobile.png'),fullPage:true,animations:'disabled'});
- await expect(page.getByRole('link',{name:'View Neighbourhood Store',exact:true}).last()).toHaveAttribute('target','_blank');await page.goto('/#/advertisements/shop-72');await expect(page.getByRole('heading',{level:1})).toHaveText('Neighbourhood Store');await page.reload();await expect(page.getByRole('heading',{level:1})).toHaveText('Neighbourhood Store');
+ await expect(page.getByRole('link',{name:'View Neighbourhood Store',exact:true}).last()).toHaveAttribute('target','_blank');await page.goto('/advertisements/shop-72');await expect(page.getByRole('heading',{level:1})).toHaveText('Neighbourhood Store');await page.reload();await expect(page.getByRole('heading',{level:1})).toHaveText('Neighbourhood Store');
 });
 
 test('website-only advertisements and the prototype enquiry dialog remain usable on mobile',async({page})=>{
  await mockApi(page);await mockLocalBusinessImages(page);const ad={...businessAd(80,1920),internalLink:'',website:'https://example.org/website'};
- await page.route(api+'/v1/ads',r=>r.fulfill({json:[ad]}));await page.goto('/#/advertisements');
+ await page.route(api+'/v1/ads',r=>r.fulfill({json:[ad]}));await page.goto('/advertisements');
  await expect(page.getByRole('link',{name:'View website for Local shop 80',exact:true})).toHaveAttribute('href',ad.website);await expect(page.getByRole('link',{name:'View website for Local shop 80',exact:true})).toHaveAttribute('target','_blank');
  await expect(page.locator('.ad-tile').getByText('View details',{exact:true})).toHaveCount(0);
  await page.route(api+'/v1/landing-layout',r=>r.fulfill({status:503,json:{}}));
@@ -1839,7 +1843,7 @@ test('website-only advertisements and the prototype enquiry dialog remain usable
 
 test('advertisement editor saves business fields and gallery dimensions from the uploaded image',async({page})=>{
  await mockApi(page);let saved:any;await page.route(api+'/v1/admin/content/ads',r=>{saved=multipartRecord(r.request()).data;return r.fulfill({json:{id:999,kind:'ads'}});});
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:/Add Ads/}).click();
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:/Add Ads/}).click();
  await page.getByLabel('Title',{exact:false}).fill('Local crafts');await page.getByLabel('Internal link',{exact:true}).fill('/advertisements/local-crafts');
  await page.getByLabel('Tagline',{exact:true}).fill('Handmade in Udupi');await page.getByLabel('Business category',{exact:true}).fill('Shopping');await page.getByLabel('Phone',{exact:true}).fill('+91 90000 00000');await page.getByLabel('Address',{exact:true}).fill('Car Street, Udupi');await page.getByLabel('Opening hours',{exact:true}).fill('10 am to 8 pm');await page.getByLabel('What they offer',{exact:true}).fill('Local gifts\nRepairs');
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1800;c.height=900;c.getContext('2d')!.fillRect(0,0,1800,900);return c.toDataURL('image/png').split(',')[1];});
@@ -1859,7 +1863,7 @@ test('dashboard advertisement layout drag, resize, discard and save persist on t
   return r.fulfill({json:state});
  });
  await page.route(api+'/v1/ads',r=>r.fulfill({json:state.items.map(item=>({...ads.find(ad=>ad.id===item.id),layoutSize:item.size}))}));
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:'Edit advertisement layout'}).click();
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:'Edit advertisement layout'}).click();
  const cards=page.locator('.canvas article');await expect(cards).toHaveCount(4);await expect(page.getByRole('button',{name:'Save layout',exact:true})).toBeDisabled();
  await page.getByRole('combobox',{name:'Size for Local shop 1'}).selectOption('large');await page.getByRole('combobox',{name:'Size for Local shop 2'}).selectOption('medium');
  await page.getByRole('combobox',{name:'Size for Local shop 3'}).selectOption('xs');
@@ -1874,7 +1878,7 @@ test('dashboard advertisement layout drag, resize, discard and save persist on t
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
  await page.getByRole('button',{name:'Move Local shop 1 up',exact:true}).click();await page.getByRole('button',{name:'Save layout',exact:true}).click();await expect(page.getByRole('status')).toContainText('Layout saved');
  await page.screenshot({path:test.info().outputPath('advertisement-layout-mobile.png'),fullPage:true});
- await page.goto('/#/advertisements');await expect(page.locator('.ad-tile').first()).toHaveAttribute('data-id','1');await expect(page.locator('.ad-tile').first()).toHaveAttribute('data-tier','large');
+ await page.goto('/advertisements');await expect(page.locator('.ad-tile').first()).toHaveAttribute('data-id','1');await expect(page.locator('.ad-tile').first()).toHaveAttribute('data-tier','large');
 });
 
 test('advertisement layout keeps unsaved work on conflicts, errors and cancelled navigation',async({page})=>{
@@ -1884,7 +1888,7 @@ test('advertisement layout keeps unsaved work on conflicts, errors and cancelled
   if(r.request().method()==='PUT')return r.fulfill({status:conflict?409:503,json:{detail:'Failed'}});
   gets++;return r.fulfill({json:{revision:'r1',items:[{id:1,size:'small'}]}});
  });
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:'Edit advertisement layout'}).click();
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:'Edit advertisement layout'}).click();
  const size=page.getByRole('combobox',{name:'Size for Local shop 1'});await size.selectOption('large');await page.getByRole('button',{name:'Save layout',exact:true}).click();await expect(page.getByRole('alert')).toContainText('changed since');await expect(size).toHaveValue('large');
  page.once('dialog',d=>d.dismiss());await page.getByRole('link',{name:'← Admin dashboard'}).click();await expect(page).toHaveURL(/admindashboard\/advertisements$/);
  conflict=false;await page.getByRole('button',{name:'Save layout',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Could not confirm');await expect(size).toHaveValue('large');
@@ -1897,7 +1901,7 @@ test('homepage sponsored cards change shape for one to five per row and center i
  const sponsors=Array.from({length:7},(_,i)=>({kind:'ads',id:i+1,title:'Sponsor '+(i+1),summary:'Advertisement',images:['assets/images/ads2.png'],image:'assets/images/ads2.png',href:'/advertisements/'+(i+1)}));
  await page.route(api+'/v1/landing-layout',r=>r.fulfill({json:{configured:true,title:'Local discoveries',intro:'Explore Udupi',sectionTitle:'Featured',hero:null,features:[],sponsors,sponsorsPerRow:columns}}));
  for(const count of [1,2,3,4,5]){
-  columns=count;await page.goto('/#/home');await page.reload();const cards=page.locator('.sponsors .home-card');await expect(cards).toHaveCount(7);
+  columns=count;await page.goto('/home');await page.reload();const cards=page.locator('.sponsors .home-card');await expect(cards).toHaveCount(7);
   const boxes=await cards.evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};}));
   const grid=await page.locator('.sponsors .home-grid').boundingBox();expect(grid).not.toBeNull();
   for(let i=1;i<count;i++)expect(Math.abs(boxes[i].y-boxes[0].y)).toBeLessThan(2);
@@ -1914,7 +1918,7 @@ test('homepage sponsored cards change shape for one to five per row and center i
 });
 
 test('homepage editor saves advertisement row count and publishes more than four sponsors',async({page})=>{
- const home=await mockHomepage(page,6);await page.setViewportSize({width:1900,height:1100});await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:'Customize homepage',exact:false}).click();
+ const home=await mockHomepage(page,6);await page.setViewportSize({width:1900,height:1100});await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:'Customize homepage',exact:false}).click();
  await page.getByLabel('Partner section heading',{exact:true}).fill('Our neighbourhood partners');await expect(page.locator('app-homepage-view .sponsors h2')).toHaveText('Our neighbourhood partners');
  for(const [name,price] of [['Large','₹5,000'],['Medium','₹3,000'],['Small','₹2,000'],['Extra-small','₹1,000']]){await page.getByLabel(name+' price',{exact:true}).fill(price);await page.getByLabel(name+' pricing note',{exact:true}).fill('per month');}
  await page.getByRole('button',{name:'Preview Grow with us',exact:true}).click();const previewPricing=page.getByRole('dialog');await expect(previewPricing).toContainText('₹5,000');await expect(previewPricing).toContainText('₹1,000');await expect(previewPricing.getByRole('link',{name:'udupidarshan88@gmail.com',exact:true})).toHaveAttribute('href','mailto:udupidarshan88@gmail.com');await previewPricing.getByRole('button',{name:'Close',exact:true}).click();
@@ -1924,8 +1928,8 @@ test('homepage editor saves advertisement row count and publishes more than four
  for(const [count,ratio] of [[1,4],[2,1.6],[3,4/3],[4,1],[5,.75]]){await rowCount.selectOption({label:count+' '+(count===1?'card':'cards')+' per row'});const body=await page.locator('app-homepage-view .sponsors .home-card a').first().boundingBox();expect(Math.abs(body!.width/body!.height-ratio)).toBeLessThan(.03);}
  await page.getByRole('button',{name:'Save draft',exact:true}).click();await expect(page.getByRole('status')).toContainText('Draft saved');expect((home.state.draft as any).sponsorsPerRow).toBe(5);expect(home.state.published).toBe(false);expect((home.state.draft as any).adPricing.large).toEqual({price:'₹5,000',note:'per month'});expect((home.state.draft as any).sponsorsTitle).toBe('Our neighbourhood partners');
  await page.reload();await signIn(page);await page.getByRole('link',{name:'Customize homepage',exact:false}).click();await expect(page.getByRole('combobox',{name:'Advertisements per row',exact:true})).toHaveValue('4: 5');await expect(page.getByLabel('Partner section heading',{exact:true})).toHaveValue('Our neighbourhood partners');await expect(page.getByLabel('Large price',{exact:true})).toHaveValue('₹5,000');
- await page.getByRole('button',{name:'Publish homepage',exact:true}).click();await expect(page.getByRole('status')).toContainText('Homepage published');await page.goto('/#/home');await expect(page.locator('.sponsors h2')).toHaveText('Our neighbourhood partners');await expect(page.getByRole('region',{name:'Our neighbourhood partners',exact:true})).toBeVisible();await expect(page.locator('.sponsors .home-card')).toHaveCount(7);
- const b=await page.locator('.sponsors .home-card').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().y));expect(Math.abs(b[4]-b[0])).toBeLessThan(2);expect(b[5]).toBeGreaterThan(b[0]);await page.goto('/#/advertisements');await page.getByRole('button',{name:'Grow with us',exact:true}).click();const publicPricing=page.getByRole('dialog');await expect(publicPricing).toContainText('₹5,000');await expect(publicPricing).toContainText('₹1,000');await expect(publicPricing.getByRole('link',{name:'Write to us',exact:true})).toHaveAttribute('href',/mailto:udupidarshan88@gmail\.com/);await publicPricing.screenshot({path:test.info().outputPath('advertisement-pricing-desktop.png')});await page.setViewportSize({width:390,height:844});expect(await publicPricing.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);await publicPricing.screenshot({path:test.info().outputPath('advertisement-pricing-mobile.png')});
+ await page.getByRole('button',{name:'Publish homepage',exact:true}).click();await expect(page.getByRole('status')).toContainText('Homepage published');await page.goto('/home');await expect(page.locator('.sponsors h2')).toHaveText('Our neighbourhood partners');await expect(page.getByRole('region',{name:'Our neighbourhood partners',exact:true})).toBeVisible();await expect(page.locator('.sponsors .home-card')).toHaveCount(7);
+ const b=await page.locator('.sponsors .home-card').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().y));expect(Math.abs(b[4]-b[0])).toBeLessThan(2);expect(b[5]).toBeGreaterThan(b[0]);await page.goto('/advertisements');await page.getByRole('button',{name:'Grow with us',exact:true}).click();const publicPricing=page.getByRole('dialog');await expect(publicPricing).toContainText('₹5,000');await expect(publicPricing).toContainText('₹1,000');await expect(publicPricing.getByRole('link',{name:'Write to us',exact:true})).toHaveAttribute('href',/mailto:udupidarshan88@gmail\.com/);await publicPricing.screenshot({path:test.info().outputPath('advertisement-pricing-desktop.png')});await page.setViewportSize({width:390,height:844});expect(await publicPricing.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);await publicPricing.screenshot({path:test.info().outputPath('advertisement-pricing-mobile.png')});
 });
 
 
@@ -1934,18 +1938,22 @@ test('optional advertisement destinations open new tabs and display-only ads hav
  const ads=[{...businessAd(1,1000),internalLink:'shop-1',website:''},{...businessAd(2,1000),internalLink:'',website:'https://example.org/business'},{...businessAd(3,1000),internalLink:'',website:''},{...businessAd(4,1000),internalLink:'shop-4',website:'https://example.org/business'}];
  await page.route(api+'/v1/ads',r=>r.fulfill({json:ads}));await context.route(api+'/v1/ads',r=>r.fulfill({json:ads}));await context.route(api+'/v1/ads/page/shop-1',r=>r.fulfill({json:ads[0]}));await context.route(api+'/v1/ads/page/shop-4',r=>r.fulfill({json:ads[3]}));
  await context.route('https://example.org/business',r=>r.fulfill({contentType:'text/html',body:'<h1>Business website</h1>'}));
- await page.goto('/#/advertisements');await expect(page.locator('.ad-tile')).toHaveCount(4);const card=(id:number)=>page.locator('.ad-tile[data-id="'+id+'"]');
- await expect(card(3).locator('a[href]')).toHaveCount(0);await expect(card(3)).not.toContainText('View details');await expect(card(4).getByText('View details',{exact:true})).toBeVisible();await expect(card(4).getByText('View website',{exact:true})).toBeVisible();await expect(card(4).locator('.tile-image')).toHaveAttribute('href','#/advertisements/shop-4');
- const internalPromise=page.waitForEvent('popup');await card(1).getByText('View details',{exact:true}).click();const internal=await internalPromise;await expect(internal).toHaveURL(/advertisements\/shop-1$/);await expect(internal.getByRole('heading',{level:1})).toHaveText('Local shop 1');await expect(page).toHaveURL(/#\/advertisements$/);await internal.close();
+ await page.goto('/advertisements');await expect(page.locator('.ad-tile')).toHaveCount(4);const card=(id:number)=>page.locator('.ad-tile[data-id="'+id+'"]');
+ await expect(card(3).locator('a[href]')).toHaveCount(0);await expect(card(3)).not.toContainText('View details');await expect(card(4).getByText('View details',{exact:true})).toBeVisible();await expect(card(4).getByText('View website',{exact:true})).toBeVisible();await expect(card(4).locator('.tile-image')).toHaveAttribute('href','/advertisements/shop-4');
+ const internalPromise=page.waitForEvent('popup');await card(1).getByText('View details',{exact:true}).click();const internal=await internalPromise;await expect(internal).toHaveURL(/advertisements\/shop-1$/);await expect(internal.getByRole('heading',{level:1})).toHaveText('Local shop 1');await expect(page).toHaveURL(/\/advertisements$/);await internal.close();
  const bothPromise=page.waitForEvent('popup');await card(4).locator('.tile-image').click();const both=await bothPromise;await expect(both).toHaveURL(/advertisements\/shop-4$/);await expect(both.getByRole('link',{name:'View website',exact:true})).toHaveAttribute('href','https://example.org/business');const websitePromise=both.waitForEvent('popup');await both.getByRole('link',{name:'View website',exact:true}).click();const website=await websitePromise;await expect(website).toHaveURL('https://example.org/business');await expect(both).toHaveURL(/advertisements\/shop-4$/);await website.close();await both.close();
- const externalPromise=page.waitForEvent('popup');await card(2).getByText('View website',{exact:true}).click();const external=await externalPromise;await expect(external).toHaveURL('https://example.org/business');await expect(page).toHaveURL(/#\/advertisements$/);await external.close();
+ const externalPromise=page.waitForEvent('popup');await card(2).getByText('View website',{exact:true}).click();const external=await externalPromise;await expect(external).toHaveURL('https://example.org/business');await expect(page).toHaveURL(/\/advertisements$/);await external.close();
 });
 
 test('advertisement add and edit accept blank links without redundant dashboard return',async({page})=>{
  await mockApi(page);let saved:any;await page.route(api+'/v1/admin/content/ads',r=>{saved=multipartRecord(r.request()).data;return r.fulfill({json:{id:90,kind:'ads'}});});
- await page.goto('/#/admin');await signIn(page);await page.getByRole('link',{name:/Add Ads/}).click();await page.getByLabel('Title',{exact:false}).fill('Display only');await page.getByLabel('Ad image',{exact:true}).setInputFiles(photoFile());
+ await page.goto('/admin');await signIn(page);await page.getByRole('link',{name:/Add Ads/}).click();await page.getByLabel('Title',{exact:false}).fill('Display only');await page.getByLabel('Ad image',{exact:true}).setInputFiles(photoFile());
  await page.getByRole('button',{name:'Publish Ad',exact:true}).click();await expect(page.getByRole('heading',{name:'Published successfully',exact:true})).toBeVisible();expect(saved.internalLink).toBe('');expect(saved.website).toBe('');await expect(page.getByRole('link',{name:'Return to dashboard',exact:true})).toHaveCount(0);await expect(page.getByRole('link',{name:'Back to records',exact:true})).toBeVisible();
- await page.route(api+'/v1/ads/90',r=>r.fulfill({json:{id:90,title:'Display only',imageUrl:'assets/images/ads2.png',internalLink:null,website:''}}));await page.goto('/#/edit-entry/ads/90');await expect(page.getByLabel('Internal link',{exact:true})).toHaveValue('');
+ await page.route(api+'/v1/ads/90',r=>r.fulfill({json:{id:90,title:'Display only',imageUrl:'assets/images/ads2.png',internalLink:null,website:''}}));
+ await page.route(api+'/v1/ads',r=>r.fulfill({json:[{id:90,title:'Display only',imageUrl:'assets/images/ads2.png'}]}));
+ await page.getByRole('link',{name:'Back to records',exact:true}).click();
+ await page.getByRole('link',{name:'Edit Display only',exact:true}).click();
+ await expect(page.getByLabel('Internal link',{exact:true})).toHaveValue('');
 });
 
 
@@ -1954,10 +1962,27 @@ test('homepage ad cards show both destination buttons or just the available dest
  const card=(id:number,internalHref:string|null,website:string|null)=>({kind:'ads',id,title:'Homepage sponsor '+id,summary:'Advertisement',images:['assets/images/ads2.png'],image:'assets/images/ads2.png',href:internalHref||website,internalHref,website});
  const sponsors=[card(1,'/advertisements/shop-1','https://example.org/shop-1'),card(2,null,'https://example.org/shop-2'),card(3,'/advertisements/shop-3',null),card(4,null,null)];
  await page.route(api+'/v1/landing-layout',r=>r.fulfill({json:{configured:true,title:'Discover local',intro:'Udupi businesses',sectionTitle:'Featured',hero:null,features:[],sponsors,sponsorsPerRow:4}}));
- await page.goto('/#/home');const cards=page.locator('.sponsors .home-card');await expect(cards).toHaveCount(4);
- await expect(cards.nth(0).getByRole('link',{name:'View details for Homepage sponsor 1'})).toHaveAttribute('href','#/advertisements/shop-1');await expect(cards.nth(0).getByRole('link',{name:'View website for Homepage sponsor 1'})).toHaveAttribute('href','https://example.org/shop-1');
- await expect(cards.nth(0).locator('a').first()).toHaveAttribute('href','#/advertisements/shop-1');
+ await page.goto('/home');const cards=page.locator('.sponsors .home-card');await expect(cards).toHaveCount(4);
+ await expect(cards.nth(0).getByRole('link',{name:'View details for Homepage sponsor 1'})).toHaveAttribute('href','/advertisements/shop-1');await expect(cards.nth(0).getByRole('link',{name:'View website for Homepage sponsor 1'})).toHaveAttribute('href','https://example.org/shop-1');
+ await expect(cards.nth(0).locator('a').first()).toHaveAttribute('href','/advertisements/shop-1');
  await expect(cards.nth(1).getByText('View details',{exact:true})).toHaveCount(0);await expect(cards.nth(1).getByText('View website',{exact:true})).toBeVisible();await expect(cards.nth(2).getByText('View website',{exact:true})).toHaveCount(0);await expect(cards.nth(2).getByText('View details',{exact:true})).toBeVisible();await expect(cards.nth(3).locator('a[href]')).toHaveCount(0);
  for(const link of await page.locator('.sponsor-actions a').all()){await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel','noopener noreferrer');}
  await page.setViewportSize({width:390,height:844});await expect(cards.nth(0).getByText('View website',{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('clean URLs survive reloads and old bookmarks keep their query', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+  await expect(page.locator('app-root')).not.toBeEmpty();
+  await expect(page).toHaveTitle('udupidarshan');
+  await page.goto('/#/food');
+  await expect(page).toHaveURL('/food');
+  await expect(page).toHaveTitle(/Udupi Food/);
+  await page.goto('about:blank');
+  await page.goto('/#/nature?from=bookmark');
+  await expect(page).toHaveURL('/nature?from=bookmark');
+  await expect(page).toHaveTitle(/Nature in Udupi/);
+  await page.reload();
+  await expect(page).toHaveTitle(/Nature in Udupi/);
+  await expect(page).toHaveURL('/nature?from=bookmark');
 });

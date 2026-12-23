@@ -1,6 +1,6 @@
 # Frontend authentication
 
-Public browsing remains open. `/#/admindashboard` and `/#/new-entry` require a verified admin session. Backend authorization protects content changes independently of the route guard.
+Public browsing remains open. `/admindashboard` and `/new-entry` require a verified admin session. Backend authorization protects content changes independently of the route guard.
 
 ## Sign-in contract
 

@@ -14,7 +14,7 @@
         <div class="copy">@if(!editing && card.kind==='events'){<app-event-badge [date]="card.eventDate" [endDate]="card.eventEndDate"></app-event-badge>}<p class="eyebrow">{{card.kind==='ads'?'Local Partner':card.kind==='story'?'Stories':card.kind}}</p><h3>{{card.title}}</h3>@if(card.kind!=='ads'){<p>{{card.summary}}</p>}@if(!editing&&card.href&&card.kind!=='ads'){<span class="read">Explore ↗</span>}</div>
        </a>
        @if(card.kind==='ads'&&(internal(card)||website(card))){<div class="sponsor-actions">
-        @if(internal(card)){@if(editing){<span class="sponsor-button" aria-disabled="true">View details</span>}@else{<a class="sponsor-button" [href]="'#'+internal(card)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'View details for '+card.title">View details</a>}}
+        @if(internal(card)){@if(editing){<span class="sponsor-button" aria-disabled="true">View details</span>}@else{<a class="sponsor-button" [href]="internal(card)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'View details for '+card.title">View details</a>}}
         @if(website(card)){@if(editing){<span class="sponsor-button" aria-disabled="true">View website</span>}@else{<a class="sponsor-button" [href]="website(card)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'View website for '+card.title">View website</a>}}
        </div>}
        @if(editing){<div class="card-tools"><span class="drag-hint" aria-hidden="true">⠿ Drag to arrange</span>

@@ -38,9 +38,9 @@ export class RouteRecoveryComponent {
   reload(): void {
     const url = this.failedUrl();
     if (!url) return;
-    // Keep hash-based routing and the requested destination across the full reload.
+    if (!url.startsWith('/') || url.startsWith('//') || url.includes('\\')) return;
     // This is explicit, so an editor never loses a draft through an automatic refresh.
-    history.replaceState(history.state, '', location.pathname + location.search + '#' + url);
+    history.replaceState(history.state, '', url);
     location.reload();
   }
 }
