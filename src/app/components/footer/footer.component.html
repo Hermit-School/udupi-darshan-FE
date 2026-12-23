@@ -19,6 +19,22 @@
     </nav>
   </div>
   <div class="footer-bottom">
-    Udupi Darshan · Explore with curiosity. Travel with care.
+    <nav aria-label="Privacy and terms">
+      <a routerLink="/privacy">Privacy policy</a>
+      <a routerLink="/terms">Terms and conditions</a>
+      <a routerLink="/privacy" fragment="requests">Request data deletion</a>
+      <a routerLink="/licenses">Open-source licenses</a>
+    </nav>
+    <section aria-label="Cookie settings" class="choices">
+      <div>
+        <strong>Cookie settings</strong>
+        <p>May we use Google Analytics cookies to count visits to public sections? Your choice is optional. You can change it here anytime.</p>
+        <span aria-live="polite">Analytics {{ analytics.choice() === 'allow' ? 'on' : 'off' }}. {{ analytics.saved() ? '' : 'Browser storage unavailable. This choice applies to this page only.' }}</span>
+      </div>
+      <div class="actions">
+        <button type="button" [attr.aria-pressed]="analytics.choice() === 'decline'" (click)="analytics.choose('decline')">Decline analytics</button>
+        <button type="button" [attr.aria-pressed]="analytics.choice() === 'allow'" (click)="analytics.choose('allow')">Allow analytics</button>
+      </div>
+    </section>
   </div>
 </footer>

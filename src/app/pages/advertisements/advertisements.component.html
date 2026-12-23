@@ -32,7 +32,7 @@
    @if(detailId){<h2 class="more-title">More local businesses</h2>}
    <section class="ad-grid" aria-label="Local advertisements">
     @for(ad of detailId ? related : publishedAds;track ad.id){
-     <app-advertisement-tile [ad]="ad" [viewportWidth]="viewportWidth" [viewportHeight]="viewportHeight" />
+     <app-advertisement-tile [ad]="ad" [related]="!!detailId" [viewportWidth]="viewportWidth" [viewportHeight]="viewportHeight" />
     }
    </section>
   }

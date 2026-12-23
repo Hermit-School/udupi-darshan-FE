@@ -1,10 +1,12 @@
+import {adPhone} from '../../content/ad-tiers';
 import {Component,Input,HostBinding} from '@angular/core';
 import {AD_TIERS,LocalAdvertisement,adTier,adWebsite,adPath,adExternal} from '../../content/ad-tiers';
 @Component({standalone:true,imports:[],selector:'app-advertisement-tile',templateUrl:'./advertisement-tile.component.html',styleUrls:['./advertisement-tile.component.scss'],host:{role:'article'}})
 export class AdvertisementTileComponent {
  @Input({required:true}) ad!:LocalAdvertisement;@Input() viewportWidth=1280;@Input() viewportHeight=900;
  private measured=0;private measuredHeight=0;readonly broken=new Set<string>();external=adWebsite;internal=adPath;mapUrl=adExternal;
- tier(ad:LocalAdvertisement){return adTier(ad.layoutSize);}
+ @Input() related=false;
+ tier(ad:LocalAdvertisement){return this.related ? 'small' : adTier(ad.layoutSize);}
  @HostBinding('class') get classes(){return 'ad-tile tier-'+this.tier(this.ad);}
  @HostBinding('attr.data-tier') get tierName(){return this.tier(this.ad);}
  @HostBinding('attr.data-id') get id(){return this.ad.id;}
@@ -14,6 +16,6 @@ export class AdvertisementTileComponent {
  maxWidth(){return this.ad.width||this.measured||null;}
  maxHeight(){return this.ad.height||this.measuredHeight||null;}
  tint(ad:LocalAdvertisement){return /^#[0-9a-f]{6}$/i.test(ad.business?.backgroundColor||'')?ad.business!.backgroundColor:'#ece3d6';}
- phone(ad:LocalAdvertisement){const v=ad.business?.phone;return v&&/^[+0-9() .-]{5,30}$/.test(v)&&v.replace(/\D/g,'').length>=5?'tel:'+v.replace(/[^+0-9]/g,''):null;}
+ phone(ad:LocalAdvertisement){return adPhone(ad.business?.phone);}
  summary(ad:LocalAdvertisement){return (ad.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
 }

@@ -15,3 +15,9 @@ export function adSlug(value?:string|null):string|null{
  return /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(slug)&&slug.length<=100?slug:null;
 }
 export function adPath(ad:LocalAdvertisement){const slug=adSlug(ad.internalLink);return slug?'/advertisements/'+slug:null;}
+
+export function adPhone(value?: string | null): string | null {
+  if (typeof value !== 'string' || !/^\+?[0-9() .-]{5,30}$/.test(value.trim())) return null;
+  const number = value.replace(/[^+0-9]/g, '');
+  return /^\+?\d{5,15}$/.test(number) ? 'tel:' + number : null;
+}

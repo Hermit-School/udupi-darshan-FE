@@ -1,3 +1,4 @@
+import {adPhone, LocalAdvertisement} from '../content/ad-tiers';
 import {AdPricing,normalizeAdPricing} from '../content/ad-pricing';
 import { of, switchMap, map, catchError, timeout } from 'rxjs';
 import { CommunityEvent } from './events.service';
@@ -21,6 +22,19 @@ export class HomepageService {
  save(version:number,layout:HomeLayout){return this.http.put<HomeState>(this.url+'/draft',{version,layout});}
  publish(version:number){return this.http.post<HomeState>(this.url+'/publish',{version});}
  pricing(){return this.http.get<HomeView>(API_BASE_URL+'/v1/landing-layout',{context:new HttpContext().set(BACKGROUND_REQUEST,true)}).pipe(map(view=>normalizeAdPricing(view?.adPricing)));}
+ // Homepage cards lack business details. Fetch once in the background only when ads are shown.
+ publicAdPhones(){
+  return this.http.get<LocalAdvertisement[]>(API_BASE_URL+'/v1/ads',{
+   context:new HttpContext().set(BACKGROUND_REQUEST,true)
+  }).pipe(timeout(8000),map(ads=>{
+   const phones = new Map<number,string>();
+   for(const ad of Array.isArray(ads) ? ads : []){
+    const phone = adPhone(ad?.business?.phone);
+    if(phone && Number.isSafeInteger(ad?.id)) phones.set(ad.id,phone);
+   }
+   return phones;
+  }),catchError(()=>of(new Map<number,string>())));
+ }
  publicLayout(){
   const options={context:new HttpContext().set(BACKGROUND_REQUEST,true)};
   return this.http.get<HomeView>(API_BASE_URL+'/v1/landing-layout',options).pipe(switchMap(view=>{

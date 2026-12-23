@@ -9,6 +9,10 @@ import { ForgotpasswordComponent } from './pages/forgotpassword/forgotpassword.c
 
 
 const routes: Routes = [
+  ...['privacy','terms','licenses'].map(path => ({
+    path, loadComponent: () => import('./legal/legal.component').then(m => m.LegalComponent),
+    data: { page: path, title: ({privacy:'Privacy policy',terms:'Terms and conditions',licenses:'Open-source licenses'} as Record<string,string>)[path] + ' | Udupi Darshan' }
+  })),
   {path:'admindashboard/advertisements',loadComponent:()=>import('./pages/advertisement-layout/advertisement-layout.component').then(m=>m.AdvertisementLayoutComponent),canActivate:[adminGuard],canDeactivate:[(component: import('./pages/advertisement-layout/advertisement-layout.component').AdvertisementLayoutComponent)=>!component.dirty && !component.busy || confirm('Leave the advertisement layout editor? Unsaved changes will be lost.')],data:{hidePublicChrome:true,title:'Support local layout | Udupi Darshan'}},
   { path: 'admindashboard/change-password', loadComponent: () => import('./pages/change-password/change-password.component').then(m => m.ChangePasswordComponent), canActivate: [adminGuard], data: { title: 'Change password | Udupi Darshan', hidePublicChrome: true } },
   {path:'admindashboard/homepage',loadComponent:()=>import('./pages/homepage-editor/homepage-editor.component').then(m=>m.HomepageEditorComponent),canActivate:[adminGuard],canDeactivate:[(component: import('./pages/homepage-editor/homepage-editor.component').HomepageEditorComponent)=>!component.dirty && !component.busy || confirm('Leave the homepage editor? Unsaved changes will be lost.')],data:{hidePublicChrome:true,title:'Design homepage | Udupi Darshan'}},
@@ -42,7 +46,7 @@ const routes: Routes = [
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes, {
-    scrollPositionRestoration: 'enabled'
+    scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled'
   })],
   exports: [RouterModule]
 })
@@ -60,7 +64,7 @@ export class AppRoutingModule {
           const title = currentRoute.data['title'];
           const metaDescription = currentRoute.data['metaDescription'];
 
-          this.titleService.setTitle(title || 'udupidarshan');
+          this.titleService.setTitle(title || 'Udupi Darshan');
           if (metaDescription) {
             this.metService.updateTag({ name: 'description', content: metaDescription });
           }

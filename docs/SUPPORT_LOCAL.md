@@ -1,19 +1,12 @@
 # Support local advertisements
 
-The public listing, business detail and enquiry dialog follow the supplied Support local prototype. The user's explicit desktop rules replace the prototype's original column proportions:
+The main listing uses the sizes saved in the dashboard. Related cards under an individual business page always use Small at every viewport width. They reflow to one column on phones without changing the saved tier. The current business is excluded.
 
-| Main image width | Desktop share | Cards across |
-| --- | --- | --- |
-| Above 1600 px | 6/12 | 2 |
-| 1200–1600 px | 4/12 | 3 |
-| 800–1199 px | 3/12 | 4 |
-| Below 800 px | 2/12 | 6 |
+A valid business phone number enables Call independently of website and detail links. Homepage cards match the public ad data by ID in a background request. A failed lookup leaves other homepage content and actions available. The internal page takes priority for the card image when both links exist.
 
-`src/app/content/ad-tiers.ts` is the shared tier configuration. Original upload dimensions determine the tier even after backend resizing. Legacy images without metadata are measured on load. Images are contained, not cropped; small images are not deliberately enlarged. Tablet/phone layouts reflow to readable columns. Desktop Showcase cards use half the viewport height with a 320px readability minimum; phone Showcase cards follow the prototype's 520px height.
+Internal business pages work on reload and include the saved gallery, About text, offerings and contact fields. Missing fields are omitted. About markup uses Angular sanitization. Invalid paths are not turned into arbitrary routes.
 
-The Website field takes priority. Without a valid website, cards link to `/advertisements/<slug>`. Internal business pages work on reload and include the saved gallery, About text, offerings and contact fields. Missing fields are omitted. About markup uses Angular sanitization. Invalid paths are not turned into arbitrary routes.
-
-Admins can edit a tagline, category, phone, address, hours, map URL, backdrop and offerings, plus up to five photos. The first photo drives sizing. Existing upload validation, retries and content permissions remain in place. Prices are enquiry-only; no fictional businesses or rates are published. Homepage sponsor cards keep their existing curated format.
+Admins can edit a tagline, category, phone, address, hours, map URL, backdrop and offerings, plus up to five photos. Existing upload validation, retries and content permissions remain in place. Prices are enquiry-only; no fictional businesses or rates are published. Homepage sponsor cards keep their existing curated format.
 
 Inter is self-hosted in assets/fonts with its SIL Open Font License. No CSP relaxation or runtime third-party font request is required. Deploy backend V16 before merging/deploying this frontend.
 
@@ -35,7 +28,7 @@ The selected homepage row count also controls each card body's aspect ratio: 1 �
 
 ## Optional links and new tabs
 
-Website and internal link are independently optional in Add/Edit ads. Both buttons appear when both are supplied; each opens a new tab safely. The image uses the website first, otherwise the internal page. With neither link, an ad has no navigable image or action links. The backend no longer generates slugs for link-free ads; explicitly blanking an internal link removes it. Homepage sponsored cards also support absent destinations and new tabs. Deploy backend V18 before frontend. Add/edit success pages link Back to records without a duplicate Return to dashboard action.
+Website and internal link are independently optional in Add/Edit ads. Both buttons appear when both are supplied; each opens a new tab safely. With neither link the image is static. Call remains available when a valid phone number is saved. The backend no longer generates slugs for link-free ads; explicitly blanking an internal link removes it. Homepage sponsored cards also support absent destinations and new tabs. Deploy backend V18 before frontend. Add/edit success pages link Back to records without a duplicate Return to dashboard action.
 
 
 ### Internal page takes priority
