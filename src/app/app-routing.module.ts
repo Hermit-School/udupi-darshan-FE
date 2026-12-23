@@ -42,8 +42,7 @@ const routes: Routes = [
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes, {
-    scrollPositionRestoration: 'enabled',
-    useHash: true
+    scrollPositionRestoration: 'enabled'
   })],
   exports: [RouterModule]
 })
@@ -61,7 +60,7 @@ export class AppRoutingModule {
           const title = currentRoute.data['title'];
           const metaDescription = currentRoute.data['metaDescription'];
 
-          if (title) this.titleService.setTitle(title);
+          this.titleService.setTitle(title || 'udupidarshan');
           if (metaDescription) {
             this.metService.updateTag({ name: 'description', content: metaDescription });
           }

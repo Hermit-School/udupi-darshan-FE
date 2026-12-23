@@ -14,4 +14,4 @@ Disallow: /admindashboard
 
 # The Sitemap directive provides the location of the XML sitemap.
 # This helps search engines efficiently discover and index important pages of the website.
-Sitemap: https://udupi-darshan.web.app/assets/sitemap.xml
+Sitemap: https://udupi-darshan.com/assets/sitemap.xml

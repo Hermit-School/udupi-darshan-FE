@@ -21,10 +21,11 @@ export class HomepageViewComponent {
   if (this.editing) return null;
   if (card.kind === 'ads') {
    const path = this.internal(card);
-   return path ? '#' + path : this.website(card);
+   return path || this.website(card);
   }
   if (!card.href) return null;
-  return card.href.toLowerCase().startsWith('https://') ? card.href : '#' + card.href;
+  if (card.href.toLowerCase().startsWith('https://')) return card.href;
+  return /^\/(?![\/\\])/.test(card.href) ? card.href : null;
  }
  newTab(card:HomeCard){const href=this.href(card);return !!href&&(card.kind==='ads'||href.toLowerCase().startsWith('https://'));}
  image=imagePreview;

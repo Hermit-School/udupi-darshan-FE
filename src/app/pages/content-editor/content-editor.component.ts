@@ -86,7 +86,7 @@ export class ContentEditorComponent {
   }
   get adPagePath() {
     const slug=adSlug(this.form.controls.internalLink.value);
-    return slug ? '/#/advertisements/' + slug : '';
+    return slug ? '/advertisements/' + slug : '';
   }
   get remainingUploads() {
     return 5 - this.allPhotos().filter((photo) => photo.file).length;

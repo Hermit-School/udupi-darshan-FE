@@ -13,7 +13,7 @@ npm run verify
 
 `verify` runs the CI dependency audit, all Vitest tests and the production build. CI reports and temporarily allows [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) and its dependent findings until the lockfile can use a patched `picomatch` release. Run `npm run audit` for the strict audit. `npm start` serves the development app at `http://localhost:4200`; its backend URL is `http://localhost:8080`. Configure that local backend to allow `http://localhost:4200` in CORS.
 
-Production builds use `https://udupi-darshan-be.onrender.com`. Firebase deploys `dist/udupi-darshan-fe`; the application builder explicitly keeps the browser output at that path. Public pages use hash routes such as `/#/nature`.
+Production builds use `https://udupi-darshan-be.onrender.com`. Firebase deploys `dist/udupi-darshan-fe`; the application builder explicitly keeps the browser output at that path. Public pages use clean paths such as `/nature`. Older hash bookmarks are converted before Angular starts.
 
 ## Release
 
@@ -47,7 +47,7 @@ payload immediately.
 
 Write to us opens a direct submission form, with a story title, credited name, private contact email, story text (up to 5,000 characters), and up to three optional JPEG/PNG photos (5 MiB each). Selected photos can be previewed and removed. The form retains the draft on failure and reuses a submission key for retries; no email app is opened.
 
-Admins use Dashboard → **Review story submissions** (`/#/admindashboard/stories`) to view pending, published and rejected stories. The review page shows full content and private photo previews, then lets the admin publish or reject. Only published stories and their photos are visible publicly; contact email remains private. Direct admin story creation remains available separately.
+Admins use Dashboard → **Review story submissions** (`/admindashboard/stories`) to view pending, published and rejected stories. The review page shows full content and private photo previews, then lets the admin publish or reject. Only published stories and their photos are visible publicly; contact email remains private. Direct admin story creation remains available separately.
 
 Deploy the companion backend first: it provides the multipart submission API, protected moderation endpoints, and Flyway V4 durable photo storage in PostgreSQL. No Firebase Storage credentials are required. Verification for this change: 80 unit tests, 18 browser tests, dependency audit and production build passed; mobile modal actions remain visible while form fields scroll.
 

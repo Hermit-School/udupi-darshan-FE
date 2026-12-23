@@ -16,6 +16,18 @@ import { environment } from './environments/environment';
 import { firebaseConfig } from "src/constants/firebaseConfigConstants";
 
 
+// Normalize old bookmarks before Angular reads the initial URL or a history entry.
+function migrateHashRoute(): void {
+  if (location.pathname !== '/' || !location.hash.startsWith('#/') || location.hash.startsWith('#//')) return;
+  const target = new URL(location.hash.slice(1), location.origin);
+  if (target.origin !== location.origin) return;
+  if (!target.search) target.search = location.search;
+  history.replaceState(history.state, '', target.href);
+}
+
+migrateHashRoute();
+window.addEventListener('popstate', migrateHashRoute);
+
 // Initialize Firebase
 if (environment.production) {
   void Promise.all([import('firebase/app'), import('firebase/analytics')])

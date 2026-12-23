@@ -15,6 +15,12 @@ security_headers = next(rule["headers"] for rule in json.loads(Path("firebase.js
 
 
 class HostingHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # Mirror Firebase Hosting's index.html rewrite for browser navigations.
+        if 'text/html' in self.headers.get('Accept', '') and not Path(self.translate_path(self.path)).is_file():
+            self.path = '/index.html'
+        super().do_GET()
+
     def end_headers(self):
         for header in security_headers:
             self.send_header(header["key"], header["value"])

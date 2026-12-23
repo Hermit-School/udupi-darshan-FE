@@ -29,7 +29,7 @@ test('browser blocks injected scripts, eval, and unapproved connections', async 
     contentType: 'application/javascript',
     body: "try { window.eval('window.__injectedEvalRan = true'); } catch { window.__evalBlocked = true; }"
   }));
-  await page.goto('/#/admin');
+  await page.goto('/admin');
   await expect(page.getByRole('link', { name: 'Need help signing in?' })).toBeVisible();
   await page.evaluate(() => {
     const script = document.createElement('script');
@@ -49,7 +49,7 @@ test('browser blocks injected scripts, eval, and unapproved connections', async 
 
 test('another page cannot frame the admin portal', async ({ page }) => {
   await page.route('http://127.0.0.1:4173/frame-probe', route => route.fulfill({
-    contentType: 'text/html', body: '<iframe src="http://127.0.0.1:4173/#/admin"></iframe>'
+    contentType: 'text/html', body: '<iframe src="http://127.0.0.1:4173/admin"></iframe>'
   }));
   const blocked = page.waitForEvent('console', { predicate: message => /frame-ancestors|X-Frame-Options/i.test(message.text()) });
   await page.goto('/frame-probe');

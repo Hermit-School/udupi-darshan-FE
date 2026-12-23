@@ -89,7 +89,7 @@ export class SharedService {
       const site = 'https://udupi-darshan.web.app';
       const url = new URL(link, site);
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
-      if (url.origin !== site && url.origin !== 'https://udupi-darshan.firebaseapp.com') return url.href;
+      if (![site, 'https://udupi-darshan.firebaseapp.com', 'https://udupi-darshan.com', 'https://www.udupi-darshan.com'].includes(url.origin)) return url.href;
       const segments = (url.hash.startsWith('#/') ? url.hash.slice(2) : url.pathname.slice(1))
         .split('?')[0].split('/').filter(Boolean).map(decodeURIComponent);
       if (segments.length === 3 && segments[0] === 'details' && /^(nature|culture|food)$/i.test(segments[1]) && /^[1-9]\d*$/.test(segments[2])) {
