@@ -54,3 +54,11 @@ a:focus-visible {
     flex-direction: column;
   }
 }
+
+.choices,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
+.choices { margin-top:1.5rem; justify-content:space-between; }
+.choices strong { color:white; font-size:1rem; }
+.choices p { margin:.4rem 0; max-width:58ch; }
+.actions button { background:transparent; color:white; border:1px solid #bac3cb; border-radius:2rem; min-height:44px; padding:.6rem 1rem; font-size:.9rem; }
+.actions button[aria-pressed=true],.actions button:hover { background:#fff; color:#222831; }
+.actions button:focus-visible { outline:3px solid #ff9a5d; outline-offset:3px; }

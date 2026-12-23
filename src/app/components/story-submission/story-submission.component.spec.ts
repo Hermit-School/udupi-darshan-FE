@@ -24,6 +24,7 @@ describe('Story submission validation', () => {
   });
   function valid() {
     fixture.componentInstance.form.setValue({
+      permission: true,
       title: 'A day in Udupi',
       name: 'A visitor',
       email: 'visitor@example.com',
@@ -141,6 +142,7 @@ describe('Story submission validation', () => {
   it('accepts boundary lengths, preserves Unicode, and trims the submitted email', () => {
     const component = fixture.componentInstance;
     component.form.setValue({
+      permission: true,
       title: 'ಕ'.repeat(200),
       name: 'A'.repeat(100),
       email: ' visitor@example.com ',

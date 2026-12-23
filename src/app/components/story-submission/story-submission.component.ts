@@ -37,6 +37,7 @@ export class StorySubmissionComponent implements OnDestroy {
   @Output() busy = new EventEmitter<boolean>();
   @Output() close = new EventEmitter<void>();
   readonly form = this.fb.nonNullable.group({
+    permission: [false, Validators.requiredTrue],
     title: ['', [nonBlank, noNullCharacter, Validators.maxLength(200)]],
     name: ['', [nonBlank, noNullCharacter, Validators.maxLength(100)]],
     email: [
@@ -107,7 +108,7 @@ export class StorySubmissionComponent implements OnDestroy {
       (key) => this.form.controls[key].invalid,
     );
     this.element.nativeElement
-      .querySelector<HTMLElement>(field ? '#story-' + field : '#story-photos')
+      .querySelector<HTMLElement>(field ? '#story-' + field : this.photoError ? '#story-photos' : '#story-permission')
       ?.focus();
   }
 

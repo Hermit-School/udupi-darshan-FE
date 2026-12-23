@@ -1,3 +1,4 @@
+import { AnalyticsChoice } from './legal/analytics-choice.service';
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
@@ -13,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class AppComponent implements OnInit {
   hidePublicChrome = false;
 
+  private readonly analytics = inject(AnalyticsChoice);
   private readonly destroyRef = inject(DestroyRef);
 
   constructor(private router: Router, private activatedRoute: ActivatedRoute,
@@ -34,6 +36,7 @@ export class AppComponent implements OnInit {
         })
       )
       .subscribe(data => {
+        this.analytics.navigation(this.router.url);
         this.hidePublicChrome = data?.['hidePublicChrome'] === true;
         if (data?.['title']) {
           this.titleService.setTitle(data['title']);

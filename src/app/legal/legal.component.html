@@ -1,0 +1,62 @@
+<main aria-labelledby="page-title">
+  <a routerLink="/">← Udupi Darshan</a>
+  @switch (page) {
+    @case ('privacy') {
+      <h1 id="page-title">Privacy policy</h1>
+      <p class="intro">You can explore Udupi without an account or analytics cookies. If you send us a story, you choose what to share.</p>
+      <p>Udupi Darshan operates this website. For privacy questions or complaints, email <a [href]="'mailto:' + contact">{{ contact }}</a>.</p>
+      <nav aria-label="Privacy topics"><a routerLink="/privacy" fragment="requests">Request deletion or correction</a>
+        <a routerLink="/privacy" fragment="cookies">Cookies and analytics</a>
+        <a routerLink="/privacy" fragment="security">Report a security issue</a></nav>
+      <h2>What we use and why</h2>
+      <p><strong>Browsing.</strong> Hosting and API providers receive your IP address, browser information, requested address and request time to return pages, diagnose errors and protect the service. Remote image hosts can receive network information when an image loads.</p>
+      <p><strong>Stories.</strong> We collect your credited name, email, title, text and any photos you select for editorial review. Approved contributions may appear publicly with your credited name. The contact email field stays private. Do not include private details in the story itself. Remove location metadata from photos before uploading them.</p>
+      <p><strong>Enquiries and accounts.</strong> When you email us, we use your address and message to respond. We use administrator account details, password hashes, sign-in codes and security records to manage access and investigate misuse.</p>
+      <h2>Legal grounds and choices</h2>
+      <p>We ask for consent to review and publish contributions and separately for optional analytics. We use information you provide to handle the specific request you made. Essential processing supports delivery and security of the service and applicable legal obligations, where permitted by law. The legal grounds available depend on your location and the activity.</p>
+      <p>Submitting a story, contacting us or allowing analytics does not subscribe you to marketing. We do not run a marketing mailing list through this site. Any future promotional signup would need its own choice and a way to unsubscribe.</p>
+      <h2 id="cookies">Cookies and analytics</h2>
+      <p>Google Analytics starts only if you select <strong>Allow analytics</strong> in Cookie settings below. It can use identifiers, device and browser information and interactions to measure visits. We request no advertising personalization. Our analytics cookies are configured for up to 180 days. Google controls its own processing and service retention settings.</p>
+      <p>Choose <strong>Decline analytics</strong> below to stop future measurement and clear accessible Analytics cookies for this site. This does not erase reports already produced. We remember your choice in this browser until you change it or clear site data. The admin interface can also read a local display preference. A different browser or device needs its own choice.</p>
+      <h2>Providers and public sharing</h2>
+      <p>Google Firebase Hosting delivers the site. Render hosts the application backend, which uses PostgreSQL. Email providers, including Gmail, handle correspondence. Google Analytics receives usage data if enabled. Providers may process data outside India. External sites, maps and advertisers have their own policies when you follow their links.</p>
+      <p>Anyone can view, copy or index published material. Removing a page here cannot remove every copy made by search engines or other people.</p>
+      <h2>How long information stays</h2>
+      <p>Story submissions, including rejected entries, photos and contact details, have no automatic expiry. They remain until manually removed. Published work remains available until unpublished or deleted. Security audit records also have no automatic expiry. Email, provider logs and backups follow their respective retention settings. Legal or security needs can delay erasure.</p>
+      <h2 id="requests">Access, correction and deletion</h2>
+      <p>To see or correct your information, withdraw permission, request deletion or raise a complaint, email us from the address you used. Include the story title or page link and what you want changed. Never send a password, verification code or identity document in your initial message.</p>
+      <a class="action" [href]="'mailto:' + contact + '?subject=Privacy%20request'">Email a privacy request</a>
+      <p>We may need to verify your connection to a submission. If we must keep certain records, you can ask why. You may also contact the relevant data protection authority where applicable.</p>
+      <h2 id="security">Security and breach notices</h2>
+      <p>We use HTTPS, restricted administrator access and request limits. If you notice an exposure, email <a [href]="'mailto:' + contact + '?subject=Security%20report'">{{ contact }}</a> with the page and time. Do not copy other people’s data. If a breach requires notification, we will notify affected people and authorities as required by applicable law.</p>
+    }
+    @case ('terms') {
+      <h1 id="page-title">Terms and conditions</h1>
+      <p class="intro">Udupi Darshan is a local guide. Check opening hours, travel conditions, access rules and event details with the venue before visiting.</p>
+      <h2>Using the guide</h2>
+      <p>Use this site lawfully. Respect local customs, private property and safety notices. Do not impersonate others, interfere with the service, bypass access controls or submit harmful, misleading or infringing material.</p>
+      <h2>Stories and photographs</h2>
+      <p>You retain your rights in your work. Only send material you are authorized to share. Get permission from identifiable people and avoid sharing children’s identifying details. If you cannot give permission yourself, ask a parent or guardian to contact us before submitting.</p>
+      <p>By confirming permission and submitting, you give Udupi Darshan non-exclusive, royalty-free permission to store, review, format and display the work on this website with your credited name. Online publication makes it available worldwide. We may decline or remove submissions. You can <a routerLink="/privacy" fragment="requests">withdraw permission or request removal</a>.</p>
+      <h2>Listings, sponsors and links</h2>
+      <p>Some placements are paid. A listing does not guarantee quality, safety, availability or price. Confirm offers and booking terms directly with the provider. External websites are responsible for their own content, transactions and privacy practices.</p>
+      <h2>Content, software and AI assistance</h2>
+      <p>Content and software remain subject to the rights of their respective authors and licensors. Development may involve AI-assisted code. This notice makes no claim to exclusive rights in machine-generated material. Applicable law, contributor agreements and third-party licenses govern reuse. See <a routerLink="/licenses">open-source licenses</a>.</p>
+      <h2>Questions and concerns</h2>
+      <p>To report inaccurate information or a rights concern, send the page link and details to <a [href]="'mailto:' + contact">{{ contact }}</a>. Nothing here limits rights you have under applicable law.</p>
+    }
+    @default {
+      <h1 id="page-title">Open-source licenses</h1>
+      <p class="intro">This guide uses open-source software and typefaces. Their original license terms continue to apply.</p>
+      <h2>Browser software</h2>
+      <p>The production build lists its bundled packages, including Angular, RxJS, Bootstrap and Bootstrap Icons, with their notices.</p>
+      <a class="action" href="/3rdpartylicenses.txt">Read software notices</a>
+      <h2>Typography</h2>
+      <p>The Inter typeface is distributed under the SIL Open Font License.</p>
+      <a href="/assets/fonts/Inter-OFL.txt">Read the Inter license</a>
+      <h2>Other rights</h2>
+      <p>These licenses do not grant rights to unrelated photographs, contributor stories or branding. For attribution questions, contact <a [href]="'mailto:' + contact">{{ contact }}</a>.</p>
+    }
+  }
+  <p class="date">Last updated 22 December 2026</p>
+</main>

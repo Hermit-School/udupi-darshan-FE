@@ -225,7 +225,7 @@ test('mobile Write to us opens the restored form and closes cleanly', async ({
   const form = page.getByRole('dialog', { name: 'Tell us your story' });
   await expect(form).toBeVisible();
   await expect(page.locator('.offcanvas-backdrop')).toHaveCount(0);
-  await form.getByLabel('Name').fill('Fixture visitor');
+  await form.getByLabel('Name', {exact:true}).fill('Fixture visitor');
   await form.getByLabel('Email').fill('fixture@example.invalid');
   await form.getByLabel('Your experience').fill('A day in Udupi');
   await form.getByLabel('Story title').fill('A day in Udupi');
@@ -668,6 +668,7 @@ test('visitors submit up to three photos and retain their draft when submission 
   );
   await form.getByRole('button', { name: 'Remove photo 3' }).click();
   await files.setInputFiles({ ...photo, name: 'replacement.png' });
+  await form.locator('#story-permission').check();
   await form.getByRole('button', { name: 'Submit story', exact: true }).click();
   await expect(form.getByRole('alert')).toContainText(
     'Your draft is still here',
@@ -857,6 +858,9 @@ test('story form validates fields and photos inline before any submission',async
   await expect(form.locator('#story-photo-error')).toContainText('5 MB');expect(submissions).toBe(0);
   await form.getByRole('button',{name:'Continue without photos'}).click();
   await expect(form.locator('#story-photo-error')).toHaveCount(0);await submit.click();
+  await expect(form.locator('#permission-help')).toContainText('confirm permission');
+  expect(submissions).toBe(0);
+  await form.locator('#story-permission').check();await submit.click();
   await expect(form.getByRole('status')).toContainText('submitted for admin review');expect(submissions).toBe(1);
 });
 

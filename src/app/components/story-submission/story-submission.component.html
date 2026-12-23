@@ -155,8 +155,17 @@
         <p class="form-error" role="alert">{{ error }}</p>
       }
       <p class="submission-note">
-        Submitting allows Udupi Darshan to publish your story, credited name,
-        and selected photos after review.
+        Your email stays private and is used for your submission. Read the
+        <a href="/privacy" target="_blank" rel="noopener">privacy policy</a> and
+        <a href="/terms" target="_blank" rel="noopener">terms</a>. You can withdraw by email.
+      </p>
+      <label class="permission" for="story-permission">
+        <input type="checkbox" id="story-permission" formControlName="permission" required
+          [attr.aria-invalid]="attempted && form.controls.permission.invalid" aria-describedby="permission-help">
+        I have permission to share this material and agree to its review and publication with my credited name and selected photos.
+      </label>
+      <p id="permission-help" class="submission-note">
+        @if (attempted && form.controls.permission.invalid) { Please confirm permission before submitting. }
       </p>
     </div>
     <div class="modal-footer">
